@@ -1,4 +1,3 @@
-// src/app/bakorwil/page.tsx
 'use client'
 
 import { useMemo, useState } from 'react'
@@ -12,15 +11,9 @@ import {
   ShieldCheck,
   Network,
   TrendingUp,
-  Database
+  Database,
+  Award
 } from 'lucide-react'
-
-/* =========================================================
-   BAKORWIL — 38 PROVINSI (INDONESIA)
-   - Halaman khusus Bakorwil (bukan Bakornas)
-   - Semua nama koordinator dikosongkan
-   - Build-safe (no dynamic tailwind class)
-   ========================================================= */
 
 type Region = 'Sumatera' | 'Jawa' | 'Bali-Nusra' | 'Kalimantan' | 'Sulawesi' | 'Maluku' | 'Papua'
 
@@ -30,7 +23,7 @@ type Province = {
   capital?: string
   region: Region
   coordinatorTitle: string
-  coordinatorName: string // kosong
+  coordinatorName: string
   notes: string
   priorities: string[]
 }
@@ -45,9 +38,9 @@ const REGIONS: { key: Region; label: string; hint: string }[] = [
   { key: 'Papua', label: 'Papua', hint: 'Konektivitas, ekonomi inklusif, ketahanan pangan & maritim' }
 ]
 
-// ✅ 38 provinsi (nama resmi saat ini)
+// 38 provinsi (copy dari struktur kamu, nama koordinator kosong)
 const PROVINCES: Province[] = [
-  // SUMATERA (10)
+  // Sumatera (10)
   { name: 'Aceh', code: 'ID-AC', region: 'Sumatera', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Penguatan konektivitas komoditas dan perdagangan lintas koridor barat.', priorities: ['Pangan & agro', 'UMKM', 'Trading regional', 'Logistik'] },
   { name: 'Sumatera Utara', code: 'ID-SU', region: 'Sumatera', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Node hub pelabuhan & perdagangan; penguatan supply–trade.', priorities: ['Trading', 'Logistik', 'Pangan', 'Jasa'] },
   { name: 'Sumatera Barat', code: 'ID-SB', region: 'Sumatera', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Penguatan produksi agro dan integrasi ke pasar nasional.', priorities: ['Pangan & agro', 'Koperasi/UMKM', 'Digitalisasi', 'Trading'] },
@@ -59,7 +52,7 @@ const PROVINCES: Province[] = [
   { name: 'Bengkulu', code: 'ID-BE', region: 'Sumatera', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Pemberdayaan ekonomi daerah; akselerasi akses pasar.', priorities: ['Pangan', 'Koperasi/UMKM', 'Jasa', 'Digitalisasi'] },
   { name: 'Lampung', code: 'ID-LA', region: 'Sumatera', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Gerbang Sumatera–Jawa; pusat distribusi & pangan.', priorities: ['Pangan', 'Logistik', 'Trading', 'Koperasi/UMKM'] },
 
-  // JAWA (6)
+  // Jawa (6)
   { name: 'DKI Jakarta', code: 'ID-JK', region: 'Jawa', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Pusat koordinasi pasar, pembiayaan, dan diplomasi bisnis.', priorities: ['Kemitraan', 'Trading', 'Digitalisasi', 'Jasa'] },
   { name: 'Banten', code: 'ID-BT', region: 'Jawa', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Konektivitas industri & logistik; gerbang barat Jawa.', priorities: ['Logistik', 'Trading', 'Industri/Jasa', 'Digitalisasi'] },
   { name: 'Jawa Barat', code: 'ID-JB', region: 'Jawa', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Skala UMKM besar; penguatan supply–digital–marketplace.', priorities: ['Digitalisasi', 'UMKM', 'Pangan', 'Trading'] },
@@ -67,19 +60,19 @@ const PROVINCES: Province[] = [
   { name: 'DI Yogyakarta', code: 'ID-YO', region: 'Jawa', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Pusat inovasi & talenta; penguatan edukasi & branding produk.', priorities: ['Pelatihan', 'Digitalisasi', 'UMKM', 'Branding'] },
   { name: 'Jawa Timur', code: 'ID-JI', region: 'Jawa', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Hub perdagangan timur; konektivitas pelabuhan & supply chain.', priorities: ['Trading', 'Logistik', 'Pangan', 'Jasa'] },
 
-  // BALI–NUSRA (3)
+  // Bali–Nusra (3)
   { name: 'Bali', code: 'ID-BA', region: 'Bali-Nusra', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Pusat event global; jasa & pariwisata bisnis.', priorities: ['Jasa', 'Event global', 'Trading', 'Branding'] },
   { name: 'Nusa Tenggara Barat', code: 'ID-NB', region: 'Bali-Nusra', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Agro, pariwisata, dan penguatan UMKM berbasis komunitas.', priorities: ['Pangan', 'UMKM', 'Jasa', 'Logistik'] },
   { name: 'Nusa Tenggara Timur', code: 'ID-NT', region: 'Bali-Nusra', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Konektivitas kepulauan; penguatan distribusi dan offtaker.', priorities: ['Logistik', 'Pangan', 'Trading', 'Kemitraan'] },
 
-  // KALIMANTAN (5)
+  // Kalimantan (5)
   { name: 'Kalimantan Barat', code: 'ID-KB', region: 'Kalimantan', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Koridor perbatasan; perdagangan dan logistik lintas wilayah.', priorities: ['Trading', 'Logistik', 'Kemitraan', 'ESG'] },
   { name: 'Kalimantan Tengah', code: 'ID-KT', region: 'Kalimantan', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Penguatan supply chain dan program ekonomi inklusif.', priorities: ['Pangan', 'Logistik', 'UMKM', 'ESG'] },
   { name: 'Kalimantan Selatan', code: 'ID-KS', region: 'Kalimantan', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Hub distribusi; integrasi transport–gudang.', priorities: ['Logistik', 'Trading', 'Digitalisasi', 'UMKM'] },
   { name: 'Kalimantan Timur', code: 'ID-KI', region: 'Kalimantan', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Hilirisasi & konektivitas; standar ESG ketat.', priorities: ['Hilirisasi', 'ESG', 'Logistik', 'Kemitraan'] },
   { name: 'Kalimantan Utara', code: 'ID-KU', region: 'Kalimantan', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Perbatasan & maritim; konektivitas rantai pasok.', priorities: ['Logistik', 'Trading', 'Pangan', 'Kemitraan'] },
 
-  // SULAWESI (6)
+  // Sulawesi (6)
   { name: 'Sulawesi Utara', code: 'ID-SA', region: 'Sulawesi', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Perikanan dan akses pasar ekspor; konektivitas maritim.', priorities: ['Perikanan', 'Trading ekspor', 'Logistik', 'UMKM'] },
   { name: 'Gorontalo', code: 'ID-GO', region: 'Sulawesi', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Penguatan komoditas unggulan dan rantai pasok.', priorities: ['Pangan', 'UMKM', 'Logistik', 'Pelatihan'] },
   { name: 'Sulawesi Tengah', code: 'ID-ST', region: 'Sulawesi', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Konektivitas antarpulau; penguatan klaster produksi.', priorities: ['Logistik', 'Pangan', 'Trading', 'ESG'] },
@@ -87,11 +80,11 @@ const PROVINCES: Province[] = [
   { name: 'Sulawesi Selatan', code: 'ID-SN', region: 'Sulawesi', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Hub Makassar; pusat logistik & trading kawasan timur.', priorities: ['Trading', 'Logistik', 'Jasa', 'Digitalisasi'] },
   { name: 'Sulawesi Tenggara', code: 'ID-SG', region: 'Sulawesi', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Penguatan komoditas dan koneksi pasar.', priorities: ['Pangan', 'Trading', 'Logistik', 'UMKM'] },
 
-  // MALUKU (2)
+  // Maluku (2)
   { name: 'Maluku', code: 'ID-MA', region: 'Maluku', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Kepulauan; fokus supply chain maritim dan perikanan.', priorities: ['Perikanan', 'Logistik maritim', 'Trading', 'ESG'] },
   { name: 'Maluku Utara', code: 'ID-MU', region: 'Maluku', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Konektivitas pelabuhan dan penguatan rantai pasok kepulauan.', priorities: ['Logistik', 'Trading', 'UMKM', 'ESG'] },
 
-  // PAPUA (6)
+  // Papua (6)
   { name: 'Papua', code: 'ID-PA', region: 'Papua', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Konektivitas dan ekonomi inklusif; integrasi data lapangan.', priorities: ['Logistik', 'Pangan', 'Kemitraan', 'ESG'] },
   { name: 'Papua Barat', code: 'ID-PB', region: 'Papua', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Maritim & perdagangan; penguatan supply chain wilayah.', priorities: ['Trading', 'Logistik', 'Perikanan', 'ESG'] },
   { name: 'Papua Selatan', code: 'ID-PS', region: 'Papua', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Ketahanan pangan & konektivitas; orkestrasi program hulu–hilir.', priorities: ['Pangan', 'Logistik', 'UMKM', 'Kemitraan'] },
@@ -100,46 +93,27 @@ const PROVINCES: Province[] = [
   { name: 'Papua Barat Daya', code: 'ID-PD', region: 'Papua', coordinatorTitle: 'Koordinator Bakorwil Provinsi', coordinatorName: '', notes: 'Maritim dan hub perdagangan; integrasi supply chain kawasan.', priorities: ['Trading', 'Logistik maritim', 'Jasa', 'ESG'] }
 ]
 
-/* =========================================================
-   MOTION
-   ========================================================= */
-
 const listVariant = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } }
-const itemVariant = {
-  hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.32, ease: 'easeOut' } }
-}
-
-/* =========================================================
-   UI HELPERS
-   ========================================================= */
+const itemVariant = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.32, ease: 'easeOut' } } }
 
 function EmptyNamePill() {
   return (
-    <span className="inline-flex items-center gap-2 text-xs font-extrabold px-3 py-2 rounded-full bg-slate-900 text-white border border-slate-800 shadow-sm">
-      <span className="w-2 h-2 rounded-full bg-fuchsia-400" />
+    <span className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-full bg-emerald-700 text-white border border-emerald-800 shadow-sm">
+      <span className="w-2 h-2 rounded-full bg-amber-300" />
       Nama koordinator: menunggu penetapan
     </span>
   )
 }
 
-function Accordion({
-  title,
-  children,
-  defaultOpen = false
-}: {
-  title: string
-  children: React.ReactNode
-  defaultOpen?: boolean
-}) {
-  const [open, setOpen] = useState(defaultOpen)
+function Accordion({ title, children }: { title: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false)
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+    <div className="rounded-2xl border border-emerald-100 bg-white shadow-sm overflow-hidden">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between gap-3 p-4 hover:bg-slate-50 transition text-left"
+        className="w-full flex items-center justify-between gap-3 p-4 hover:bg-emerald-50/40 transition text-left"
       >
-        <div className="font-extrabold text-slate-900">{title}</div>
+        <div className="font-bold text-slate-900">{title}</div>
         <ChevronDown className={`w-5 h-5 text-slate-500 transition ${open ? 'rotate-180' : ''}`} />
       </button>
       <AnimatePresence initial={false}>
@@ -158,53 +132,25 @@ function Accordion({
   )
 }
 
-function regionGlow(region: Region) {
+function regionBadge(region: Region) {
+  // semua class statis (aman untuk Tailwind build)
   switch (region) {
     case 'Sumatera':
-      return { badge: 'bg-cyan-100 text-cyan-800', ring: 'ring-cyan-200', dot: 'bg-cyan-400' }
+      return 'bg-emerald-50 text-emerald-800 border-emerald-100'
     case 'Jawa':
-      return { badge: 'bg-fuchsia-100 text-fuchsia-800', ring: 'ring-fuchsia-200', dot: 'bg-fuchsia-400' }
+      return 'bg-amber-50 text-amber-800 border-amber-100'
     case 'Bali-Nusra':
-      return { badge: 'bg-amber-100 text-amber-800', ring: 'ring-amber-200', dot: 'bg-amber-400' }
+      return 'bg-emerald-50 text-emerald-800 border-emerald-100'
     case 'Kalimantan':
-      return { badge: 'bg-emerald-100 text-emerald-800', ring: 'ring-emerald-200', dot: 'bg-emerald-400' }
+      return 'bg-amber-50 text-amber-800 border-amber-100'
     case 'Sulawesi':
-      return { badge: 'bg-purple-100 text-purple-800', ring: 'ring-purple-200', dot: 'bg-purple-400' }
+      return 'bg-emerald-50 text-emerald-800 border-emerald-100'
     case 'Maluku':
-      return { badge: 'bg-blue-100 text-blue-800', ring: 'ring-blue-200', dot: 'bg-blue-400' }
+      return 'bg-amber-50 text-amber-800 border-amber-100'
     case 'Papua':
-      return { badge: 'bg-orange-100 text-orange-800', ring: 'ring-orange-200', dot: 'bg-orange-400' }
+      return 'bg-emerald-50 text-emerald-800 border-emerald-100'
   }
 }
-
-function Legend() {
-  const items: { label: string; color: string }[] = [
-    { label: 'Sumatera', color: 'bg-cyan-400' },
-    { label: 'Jawa', color: 'bg-fuchsia-400' },
-    { label: 'Bali–Nusra', color: 'bg-amber-400' },
-    { label: 'Kalimantan', color: 'bg-emerald-400' },
-    { label: 'Sulawesi', color: 'bg-purple-400' },
-    { label: 'Maluku', color: 'bg-blue-400' },
-    { label: 'Papua', color: 'bg-orange-400' }
-  ]
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      {items.map((i) => (
-        <span
-          key={i.label}
-          className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-slate-200 bg-white text-xs font-extrabold text-slate-700"
-        >
-          <span className={`w-2 h-2 rounded-full ${i.color}`} />
-          {i.label}
-        </span>
-      ))}
-    </div>
-  )
-}
-
-/* =========================================================
-   PAGE
-   ========================================================= */
 
 export default function BakorwilPage() {
   const [activeRegion, setActiveRegion] = useState<Region>('Jawa')
@@ -223,79 +169,57 @@ export default function BakorwilPage() {
   const total = PROVINCES.length
   const countRegion = regionProvinces.length
   const countFiltered = filtered.length
-  const glow = regionGlow(activeRegion)
-
-  // mini dashboard counts
-  const countsByRegion = useMemo(() => {
-    const map: Record<Region, number> = {
-      Sumatera: 0,
-      Jawa: 0,
-      'Bali-Nusra': 0,
-      Kalimantan: 0,
-      Sulawesi: 0,
-      Maluku: 0,
-      Papua: 0
-    }
-    for (const p of PROVINCES) map[p.region] += 1
-    return map
-  }, [])
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-50 to-indigo-50/40">
-      {/* HERO */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-950 text-white">
-        <div className="absolute inset-0 opacity-25 pointer-events-none">
-          <div className="absolute -top-20 -left-20 w-80 h-80 rounded-full bg-cyan-400 blur-3xl" />
-          <div className="absolute -bottom-24 -right-16 w-80 h-80 rounded-full bg-fuchsia-500 blur-3xl" />
-        </div>
-
-        <div className="container mx-auto px-4 py-14 relative">
-          <div className="flex items-center gap-4">
-            <div className="p-3 rounded-2xl bg-white/10 border border-white/15">
-              <Building2 className="w-10 h-10 text-cyan-200" />
-            </div>
+    <main className="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50/30 to-amber-50/30">
+      {/* HERO — seragam bakornas */}
+      <section className="bg-gradient-to-r from-emerald-600 to-amber-600 text-white py-16">
+        <motion.div
+          initial={{ opacity: 0, y: -18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: 'easeOut' }}
+          className="container mx-auto px-4"
+        >
+          <div className="flex items-center gap-4 mb-4">
+            <Building2 className="w-12 h-12" />
             <div>
-              <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">BAKORWIL</h1>
-              <p className="text-white/80 text-lg font-bold">Koordinator Wilayah • Struktur 38 Provinsi</p>
+              <h1 className="text-4xl md:text-5xl font-bold">Bakorwil JE-P3</h1>
+              <p className="text-emerald-50 text-lg">Badan Koordinasi Wilayah • 38 Provinsi</p>
             </div>
           </div>
 
-          <p className="mt-5 max-w-4xl text-white/80 text-lg leading-relaxed">
-            Tampilan Bakorwil per provinsi: orkestrasi program wilayah, integrasi data lapangan, dan eskalasi risiko —{' '}
-            <span className="text-cyan-200 font-extrabold">nama koordinator dikosongkan</span> sampai penetapan resmi.
+          <p className="text-xl max-w-4xl text-emerald-50 leading-relaxed">
+            Struktur Bakorwil per wilayah untuk memastikan eksekusi program, konsolidasi data lapangan,
+            dan koordinasi lintas provinsi. <span className="font-bold">Nama koordinator dikosongkan</span> hingga penetapan resmi.
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/15 text-sm font-extrabold">
-              <Globe className="w-4 h-4 text-cyan-200" /> 38 Provinsi
+          <div className="mt-6 flex flex-wrap gap-3">
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 border border-white/20 text-sm font-semibold">
+              <Globe className="w-4 h-4" /> 38 Provinsi
             </span>
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/15 text-sm font-extrabold">
-              <Network className="w-4 h-4 text-fuchsia-200" /> Orkestrasi Lintas Koridor
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 border border-white/20 text-sm font-semibold">
+              <Network className="w-4 h-4" /> Orkestrasi Program
             </span>
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/15 text-sm font-extrabold">
-              <ShieldCheck className="w-4 h-4 text-amber-200" /> Kepatuhan • Risiko • Integritas
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 border border-white/20 text-sm font-semibold">
+              <ShieldCheck className="w-4 h-4" /> Kepatuhan & Risiko
             </span>
           </div>
-
-          <div className="mt-6">
-            <Legend />
-          </div>
-        </div>
+        </motion.div>
       </section>
 
-      {/* Sticky controls */}
-      <div className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/75 backdrop-blur">
+      {/* Controls */}
+      <div className="sticky top-0 z-30 border-b border-emerald-100 bg-white/80 backdrop-blur">
         <div className="container mx-auto px-4 py-3 flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-slate-700" />
-              <div className="text-sm font-extrabold text-slate-900">
-                Wilayah aktif: <span className="text-slate-600">{activeRegion}</span>
+              <MapPin className="w-5 h-5 text-emerald-700" />
+              <div className="text-sm font-bold text-slate-900">
+                Wilayah aktif: <span className="text-slate-700">{activeRegion}</span>
               </div>
-              <span className="text-xs font-extrabold px-2 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700">
+              <span className="text-xs font-semibold px-2 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-800">
                 {countFiltered}/{countRegion}
               </span>
-              <span className="text-xs font-extrabold px-2 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700">
+              <span className="text-xs font-semibold px-2 py-1 rounded-full bg-amber-50 border border-amber-100 text-amber-800">
                 Total: {total}
               </span>
             </div>
@@ -303,7 +227,6 @@ export default function BakorwilPage() {
             <EmptyNamePill />
           </div>
 
-          {/* Tabs + Search */}
           <div className="flex flex-wrap items-center gap-2">
             {REGIONS.map((r) => {
               const active = r.key === activeRegion
@@ -312,17 +235,14 @@ export default function BakorwilPage() {
                   key={r.key}
                   onClick={() => setActiveRegion(r.key)}
                   className={[
-                    'px-4 py-2 rounded-full text-sm font-extrabold transition border',
+                    'px-4 py-2 rounded-full text-sm font-semibold transition border',
                     active
-                      ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
                       : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                   ].join(' ')}
                   title={r.hint}
                 >
                   {r.label}
-                  <span className="ml-2 text-xs font-extrabold opacity-80">
-                    ({countsByRegion[r.key]})
-                  </span>
                 </button>
               )
             })}
@@ -332,45 +252,45 @@ export default function BakorwilPage() {
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Cari provinsi… (mis: Papua, Jawa, ID-JK)"
-                className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                placeholder="Cari provinsi… (mis: Papua, ID-JK)"
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-200"
               />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Body */}
+      {/* Content */}
       <div className="container mx-auto px-4 py-10">
-        {/* Region spotlight */}
+        {/* Region Spotlight */}
         <motion.section
           key={activeRegion}
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: 'easeOut' }}
-          className={`rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-950 to-indigo-950 text-white p-7 md:p-8 shadow-lg ring-2 ${glow.ring}`}
+          className="rounded-3xl border border-emerald-100 bg-white shadow-lg p-7 md:p-8"
         >
           <div className="flex items-start justify-between gap-6 flex-wrap">
             <div className="min-w-[260px]">
-              <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold ${glow.badge}`}>
-                <span className={`w-2 h-2 rounded-full ${glow.dot}`} />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 border border-amber-100 text-amber-800">
+                <Award className="w-4 h-4" />
                 Regional Hub • {activeRegion}
               </div>
 
-              <h2 className="text-2xl md:text-3xl font-extrabold mt-3 tracking-tight">
-                Bakorwil {activeRegion}
-              </h2>
-
-              <p className="text-white/75 mt-2 leading-relaxed max-w-2xl">
+              <h2 className="text-2xl md:text-3xl font-bold mt-3 text-slate-900">Bakorwil {activeRegion}</h2>
+              <p className="text-slate-600 mt-2 leading-relaxed max-w-2xl">
                 Mandat: orkestrasi KPI & program lintas provinsi, integrasi data lapangan, dan eskalasi risiko.
               </p>
 
               <div className="mt-4 flex flex-wrap gap-2">
-                <span className="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-extrabold">
-                  Fokus: Eksekusi & Koordinasi
+                <span className="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-800 text-xs font-semibold">
+                  Input: Data Wilayah
                 </span>
-                <span className="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-extrabold">
-                  Output: Dampak ekonomi terukur
+                <span className="px-3 py-1 rounded-full bg-amber-50 border border-amber-100 text-amber-800 text-xs font-semibold">
+                  Orkestrasi: SOP & KPI
+                </span>
+                <span className="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-800 text-xs font-semibold">
+                  Output: Dampak Ekonomi
                 </span>
               </div>
             </div>
@@ -384,9 +304,137 @@ export default function BakorwilPage() {
                 ].map((x) => {
                   const I = x.icon
                   return (
-                    <div key={x.label} className="rounded-2xl bg-white/5 border border-white/10 p-4">
+                    <div key={x.label} className="rounded-2xl bg-gradient-to-br from-emerald-50 to-amber-50 border border-emerald-100 p-4">
                       <div className="flex items-center gap-2">
-                        <div className="p-2 rounded-xl bg-white/10 border border-white/10">
-                          <I className="w-4 h-4 text-cyan-200" />
+                        <div className="p-2 rounded-xl bg-white border border-emerald-100">
+                          <I className="w-4 h-4 text-emerald-700" />
                         </div>
-                        <div className="font-extrabold text-white/90">{x
+                        <div className="font-bold text-slate-900">{x.label}</div>
+                      </div>
+                      <div className="text-sm text-slate-700 mt-2 leading-relaxed">{x.desc}</div>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 text-xs text-slate-500">
+            Catatan: Data provinsi bersifat struktural. Nama koordinator akan diisi setelah SK/penetapan resmi.
+          </div>
+        </motion.section>
+
+        {/* Province grid */}
+        <section className="mt-8">
+          <div className="flex items-end justify-between gap-4 flex-wrap mb-5">
+            <div>
+              <h3 className="text-2xl font-bold text-slate-900">Daftar Provinsi ({activeRegion})</h3>
+              <p className="text-slate-600 mt-1">
+                Menampilkan {countFiltered} provinsi di wilayah {activeRegion}.
+              </p>
+            </div>
+            <span className="text-xs font-semibold px-3 py-2 rounded-full bg-slate-50 border border-slate-200 text-slate-700">
+              Mode publik: nama disembunyikan
+            </span>
+          </div>
+
+          <motion.div
+            variants={listVariant}
+            initial="hidden"
+            animate="show"
+            className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+          >
+            {filtered.map((p) => (
+              <motion.div
+                key={p.code}
+                variants={itemVariant}
+                whileHover={{ y: -4, scale: 1.01 }}
+                className="rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-lg transition overflow-hidden"
+              >
+                <div className="p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="text-xs font-bold text-slate-500">{p.code}</div>
+                      <div className="text-lg font-bold text-slate-900">{p.name}</div>
+
+                      <div className="mt-2 text-sm text-slate-700">
+                        <span className="font-semibold">{p.coordinatorTitle}:</span>{' '}
+                        <span className="font-bold text-emerald-700">{p.coordinatorName ? p.coordinatorName : '—'}</span>
+                        {!p.coordinatorName ? <span className="text-slate-500"> (menunggu penetapan)</span> : null}
+                      </div>
+                    </div>
+
+                    <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-100">
+                      <MapPin className="w-5 h-5 text-emerald-700" />
+                    </div>
+                  </div>
+
+                  <p className="text-sm text-slate-600 mt-3 leading-relaxed">{p.notes}</p>
+
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${regionBadge(p.region)}`}>
+                      Wilayah: {p.region}
+                    </span>
+                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200">
+                      Status: Draft
+                    </span>
+                  </div>
+                </div>
+
+                <div className="px-5 pb-5">
+                  <Accordion title="Prioritas Program (ringkas)">
+                    <ul className="space-y-2 text-sm text-slate-700">
+                      {p.priorities.map((x) => (
+                        <li key={x} className="flex gap-2">
+                          <span className="mt-2 w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+                          <span>{x}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Accordion>
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
+
+          {filtered.length === 0 ? (
+            <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 text-slate-700">
+              Tidak ada provinsi yang cocok dengan pencarian: <span className="font-bold">{q}</span>
+            </div>
+          ) : null}
+        </section>
+
+        {/* CTA — seragam bakornas */}
+        <section className="mt-12 bg-gradient-to-r from-emerald-600 to-amber-600 rounded-3xl shadow-2xl p-10 text-center text-white">
+          <TrendingUp className="w-14 h-14 mx-auto mb-4" />
+          <h5 className="text-2xl md:text-3xl font-bold">Bakorwil • Struktur 38 Provinsi</h5>
+          <p className="text-lg text-emerald-50 mt-3 max-w-3xl mx-auto leading-relaxed">
+            Siap dinaikkan ke mode operasional: pengisian nama koordinator, penetapan KPI wilayah,
+            mapping program per provinsi, dan integrasi data lapangan untuk pelaporan dampak.
+          </p>
+
+          <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+            <a
+              href="https://www.pppbisnis.com/"
+              target="_blank"
+              rel="noreferrer"
+              className="bg-white text-emerald-700 px-8 py-4 rounded-full font-bold hover:shadow-2xl hover:scale-[1.02] transition"
+            >
+              Kembali ke Situs Utama
+            </a>
+            <button
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="bg-white/15 border border-white/20 px-8 py-4 rounded-full font-bold hover:bg-white/20 hover:shadow-2xl transition"
+            >
+              Ke Atas
+            </button>
+          </div>
+
+          <div className="mt-5 text-xs text-emerald-50/80">
+            *Nama koordinator disembunyikan sampai penetapan resmi (SK).
+          </div>
+        </section>
+      </div>
+    </main>
+  )
+}
