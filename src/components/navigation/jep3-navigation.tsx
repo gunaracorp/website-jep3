@@ -67,7 +67,7 @@ const menuCategories = [
     items: [
       { name: 'Bakornas', href: '/bakornas', icon: Building2, description: 'Struktur Organisasi Bakornas' },
       { name: 'Bakorwil', href: '/bakorwil', icon: Map, description: 'Badan Koordinasi Wilayah' },
-      { name: 'Bakorda', href: '/bakorda', icon: MapPin, description: 'Badan Koordinasi Cabang' },
+      { name: 'Bakorda', href: '/bakorda', icon: MapPin, description: 'Badan Koordinasi Daerah' },
       { name: 'Bakorancam', href: '#bakorancam', icon: MapPin, description: 'Badan Koordinasi Kecamatan' },
       { name: 'Bakordeka', href: '#bakordeka', icon: Users, description: 'Badan Koordinasi Desa' },
     ]
