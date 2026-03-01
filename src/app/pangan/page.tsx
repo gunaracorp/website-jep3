@@ -1,1119 +1,904 @@
-import React, { useMemo, useState } from "react";
+'use client'
 
-/**
- * PanganMergedPreview
- * - Canvas preview component (single-file)
- * - Fixes: unterminated template (CSS template literal was cut off)
- * - RFQ uses React state (no DOM queries)
- */
-export default function PanganMergedPreview() {
-  const BRAND = {
-    primary: "#0ea5a4",
-    primary2: "#16a34a",
-    ink: "#0b1220",
-    muted: "#94a3b8",
-    surface: "rgba(255,255,255,.06)",
-    border: "rgba(148,163,184,.22)",
-    glow: "rgba(14,165,164,.28)",
-  } as const;
+import { useState } from 'react'
 
-  const nav = [
-    { id: "pain", label: "Masalah" },
-    { id: "solution", label: "Solusi" },
-    { id: "zoning", label: "Zonasi" },
-    { id: "how", label: "Cara Kerja" },
-    { id: "roadmap", label: "Roadmap" },
-    { id: "moats", label: "Super‑Ideas" },
-    { id: "kdmp", label: "KDMP" },
-    { id: "gov", label: "Governance" },
-    { id: "faq", label: "FAQ" },
-  ] as const;
+// =============================================
+// HALAMAN EKOSISTEM PANGAN - JE-P3
+// Dari Sawah ke Pasar Global
+// 100% Tailwind CSS Standar (tanpa plugin tambahan)
+// =============================================
 
-  const painPoints = [
-    {
-      title: "173 kabupaten terisolasi",
-      desc: "Masih terputus dari pasar ekspor; potensi besar belum terkoneksi buyer.",
-      tag: "Akses pasar",
-    },
-    {
-      title: "17 juta petani tidak terbankir",
-      desc: "Akses modal & layanan keuangan formal rendah; transaksi lambat dan mahal.",
-      tag: "Fintech",
-    },
-    {
-      title: "40% hasil panen terbuang",
-      desc: "Cold chain & penyimpanan belum memadai; post-harvest loss tinggi.",
-      tag: "Cold chain",
-    },
-    {
-      title: "5–15 perantara memakan margin",
-      desc: "Rantai pasok panjang menekan harga jual; margin produsen terkikis.",
-      tag: "Supply chain",
-    },
-  ] as const;
+export default function PagePangan() {
+  const [activeFaq, setActiveFaq] = useState<number | null>(null)
 
-  const solutions = [
+  // Data Masalah yang Diselesaikan
+  const masalahData = [
     {
-      title: "Marketplace Zonasi Agri (Phase 1)",
-      desc: "Petani/koperasi upload listing; buyer matching bertahap (nasional → global).",
-      tag: "Quick win",
+      angka: '40%',
+      label: 'Hasil Panen Terbuang',
+      deskripsi: 'Post-harvest loss tinggi karena cold chain dan penyimpanan tidak memadai di tingkat desa.',
+      icon: '🥀',
+      warna: 'from-red-500 to-orange-500'
     },
     {
-      title: "Agregasi Ekspor Kolektif (Phase 2)",
-      desc: "Volume pooling: koperasi/BUMDes mengumpulkan komoditas untuk capai MOQ & negosiasi harga.",
-      tag: "Scale",
+      angka: '5-15',
+      label: 'Perantara Rantai Pasok',
+      deskripsi: 'Rantai distribusi terlalu panjang memakan hingga 80% margin produsen desa.',
+      icon: '🔗',
+      warna: 'from-amber-500 to-yellow-500'
     },
     {
-      title: "Cold Chain Tracking (Phase 2)",
-      desc: "Monitoring suhu & jejak perjalanan (farm → hub → port) untuk kualitas & klaim mutu.",
-      tag: "Quality",
+      angka: '17 Juta',
+      label: 'Petani Tidak Terbankir',
+      deskripsi: 'Akses modal dan layanan keuangan formal sangat rendah, transaksi lambat dan mahal.',
+      icon: '🏦',
+      warna: 'from-blue-500 to-cyan-500'
     },
     {
-      title: "IoT Monitoring Lahan (Phase 2)",
-      desc: "Data cuaca/kelembaban/tanah untuk prediksi panen dan rekomendasi budidaya.",
-      tag: "Data",
-    },
-    {
-      title: "Export Ready Certificate (Phase 3)",
-      desc: "Skor kepatuhan & kelengkapan data untuk ekspor; audit trail transparan.",
-      tag: "Compliance",
-    },
-    {
-      title: "Carbon Credits (Phase 3)",
-      desc: "Monetisasi praktik pertanian berkelanjutan berbasis jejak data (traceable).",
-      tag: "Sustainability",
-    },
-  ] as const;
-
-  const commodityZones = [
-    {
-      zone: "Zona Agri (Hulu)",
-      jenis: "Bahan mentah",
-      contoh: "Kopi, coklat, rempah, vanili, beras",
-      target: "Ekspor global",
-    },
-    {
-      zone: "Zona Agri (Olahan)",
-      jenis: "Nilai tambah",
-      contoh: "Kopi roasted, coklat bar, minyak kelapa",
-      target: "B2B & B2C",
-    },
-    {
-      zone: "Zona Perikanan",
-      jenis: "Laut & darat",
-      contoh: "Ikan, udang, rumput laut",
-      target: "Jepang, Korea, EU",
-    },
-    {
-      zone: "Zona Peternakan",
-      jenis: "Hasil ternak",
-      contoh: "Madu, telur organik, susu segar",
-      target: "Domestik & ASEAN",
-    },
-  ] as const;
-
-  type PhaseId = "Phase 1" | "Phase 2" | "Phase 3";
-  type RoadItem = {
-    phase: PhaseId;
-    title: string;
-    desc: string;
-    bullets: string[];
-  };
-
-  const roadmap: RoadItem[] = [
-    {
-      phase: "Phase 1",
-      title: "Onboarding & listing (Survival Cashflow)",
-      desc: "Buka pintu: produsen mulai listing, koperasi/BUMDes mulai agregasi, buyer mulai melihat katalog terzonasi.",
-      bullets: [
-        "Basic listing & direktori produsen (desa/kecamatan/kabupaten).",
-        "Katalog komoditas unggulan per wilayah (zonasi).",
-        "Alur RFQ (minta penawaran) + kurasi awal.",
-      ],
-    },
-    {
-      phase: "Phase 2",
-      title: "Operasional supply chain (Cold chain + agregasi)",
-      desc: "Naik kelas: volume pooling, standar pasca panen, dan logistik terukur untuk menurunkan loss & menaikkan harga.",
-      bullets: [
-        "Hub agregasi: grading, packing, & konsolidasi volume.",
-        "Cold chain monitoring untuk komoditas sensitif.",
-        "Demand forecasting per wilayah untuk rencana tanam.",
-      ],
-    },
-    {
-      phase: "Phase 3",
-      title: "Ekspor‑ready & monetisasi data (Compliance + carbon)",
-      desc: "Puncak: sertifikasi berbasis data, rekam jejak transparan, dan monetisasi sustainability.",
-      bullets: [
-        "Export‑ready score & dokumentasi ekspor lebih rapi.",
-        "Audit trail & trust score produsen/komoditas.",
-        "Carbon passport → carbon credits (bila siap eksekusi).",
-      ],
-    },
-  ];
-
-  const [activePhase, setActivePhase] = useState<"All" | PhaseId>("All");
-  const filteredRoadmap = useMemo(() => {
-    if (activePhase === "All") return roadmap;
-    return roadmap.filter((r) => r.phase === activePhase);
-  }, [activePhase]);
-
-  const superIdeas = [
-    {
-      title: "JE‑P3 Trust Score (0–100)",
-      desc: "Skor kredibilitas berbasis data & audit trail untuk meningkatkan konversi buyer B2B.",
-    },
-    {
-      title: "Smart RFQ + AI Buyer Matching",
-      desc: "Buyer input spesifikasi → sistem merekomendasikan produsen, kapasitas, dan jalur logistik termurah/teraman.",
-    },
-    {
-      title: "Farmer Token (Non‑Transferable)",
-      desc: "Identitas reputasi produsen yang tidak bisa dipindahtangankan; mengunci trust & rekam performa.",
-    },
-    {
-      title: "Export Ready Certificate",
-      desc: "Sertifikat kesiapan ekspor auto‑generated dari data: mutu, traceability, packaging, dokumen.",
-    },
-    {
-      title: "Cold Chain SLA + Klaim Mutu",
-      desc: "Suhu tersimpan sebagai bukti; klaim mutu lebih cepat dan transparan.",
-    },
-    {
-      title: "Carbon Passport",
-      desc: "Jejak emisi per komoditas/desa untuk membuka kanal carbon market saat siap.",
-    },
-  ] as const;
-
-  const kdmpCards = [
-    {
-      title: "Kios Pengadaan Sembako",
-      desc: "Mendekatkan supply ke desa + pricing lebih rapi (anti permainan harga).",
-    },
-    {
-      title: "Pergudangan / Cold Storage",
-      desc: "Backbone fisik untuk menekan post‑harvest loss, menjaga kualitas, dan memenuhi SLA buyer.",
-    },
-    {
-      title: "Sarana Logistik Desa",
-      desc: "Distribusi masuk‑keluar desa: pengiriman, tracking, dan konsolidasi muatan.",
-    },
-  ] as const;
-
-  const faq = [
-    {
-      q: "Siapa yang cocok mulai dari Tier Gratis?",
-      a: "Petani/pekebun yang ingin mulai terlihat di ekosistem, rapikan listing dasar, dan belajar workflow digital.",
-    },
-    {
-      q: "Kapan bisa mulai upload produk & ikut agregasi?",
-      a: "Untuk operasional listing serius dan agregasi, jalurnya via koperasi/BUMDes/pengusaha (tier operasional).",
-    },
-    {
-      q: "Kenapa fokus pangan dulu?",
-      a: "Karena dampaknya paling cepat: loss turun, rantai pasok memendek, dan jadi anchor demand untuk logistik & pembiayaan mikro.",
-    },
-  ] as const;
-
-  const SectionTitle = ({
-    eyebrow,
-    title,
-    desc,
-  }: {
-    eyebrow?: string;
-    title: string;
-    desc?: string;
-  }) => (
-    <div className="secTitle">
-      {eyebrow ? <div className="eyebrow">{eyebrow}</div> : null}
-      <h2 className="h2">{title}</h2>
-      {desc ? <p className="p">{desc}</p> : null}
-    </div>
-  );
-
-  const Pill = ({ children }: { children: React.ReactNode }) => (
-    <span className="pill">{children}</span>
-  );
-
-  // RFQ state
-  const [rfqKom, setRfqKom] = useState<string>("");
-  const [rfqVol, setRfqVol] = useState<string>("");
-  const [rfqLoc, setRfqLoc] = useState<string>("");
-  const [rfqWa, setRfqWa] = useState<string>("");
-
-  const normalizePhoneDigits = (raw: string) => raw.replace(/\D/g, "");
-
-  const buildWhatsAppUrl = (phoneDigits: string, message: string) => {
-    const msg = encodeURIComponent(message);
-    return phoneDigits
-      ? `https://wa.me/${phoneDigits}?text=${msg}`
-      : `https://wa.me/?text=${msg}`;
-  };
-
-  // Self-tests (dev only). Added more cases per instruction.
-  try {
-    // @ts-expect-error: process may not exist in some sandboxes
-    const isDev = typeof process !== "undefined" &&
-      process?.env?.NODE_ENV !== "production";
-    if (isDev) {
-      console.assert(
-        buildWhatsAppUrl("", "hi").startsWith("https://wa.me/?text="),
-        "wa URL without phone should use /?text="
-      );
-      console.assert(
-        buildWhatsAppUrl("628123", "A\nB").includes("text=A%0AB"),
-        "message should encode newlines as %0A"
-      );
-      console.assert(
-        normalizePhoneDigits("+62 812-34") === "6281234",
-        "normalize phone should keep digits only"
-      );
-      console.assert(
-        normalizePhoneDigits("0812 999") === "0812999",
-        "normalize should preserve leading 0 (digits only)"
-      );
-      console.assert(
-        buildWhatsAppUrl("62812", "hello world").includes("text=hello%20world"),
-        "spaces should be URL-encoded"
-      );
+      angka: '173',
+      label: 'Kabupaten Terisolasi',
+      deskripsi: 'Kabupaten dengan potensi ekspor Rp2-3 Triliun/tahun belum terkoneksi ke pasar global.',
+      icon: '📍',
+      warna: 'from-purple-500 to-pink-500'
     }
-  } catch {
-    // ignore
-  }
+  ]
 
-  const onSendRfq = () => {
-    const phone = normalizePhoneDigits(rfqWa);
-    const message =
-      `Halo JE-P3, saya ingin RFQ.\n` +
-      `Komoditas: ${rfqKom || "-"}\n` +
-      `Volume: ${rfqVol || "-"}\n` +
-      `Tujuan: ${rfqLoc || "-"}\n` +
-      `(Info tambahan: ...)`;
+  // Data Solusi JE-P3
+  const solusiData = [
+    {
+      phase: 'Phase 1',
+      title: 'Marketplace Zonasi Agri',
+      desc: 'Petani upload produk, AI matching dengan buyer nasional dan global. Sistem katalog terzonasi per komoditas.',
+      status: 'Aktif',
+      icon: '🏪'
+    },
+    {
+      phase: 'Phase 2',
+      title: 'IoT Monitoring Lahan',
+      desc: 'Sensor cuaca, kelembaban tanah, dan prediksi panen berbasis data real-time untuk optimalisasi produksi.',
+      status: 'Developing',
+      icon: '📡'
+    },
+    {
+      phase: 'Phase 2',
+      title: 'Cold Chain Tracking',
+      desc: 'Monitoring suhu real-time dari farm ke port untuk menjaga kualitas komoditas sensitif dan klaim mutu.',
+      status: 'Developing',
+      icon: '❄️'
+    },
+    {
+      phase: 'Phase 2',
+      title: 'Agregasi Ekspor Kolektif',
+      desc: '100 petani kopi = 1 kontainer ekspor. Volume pooling untuk capai MOQ dan negosiasi harga lebih baik.',
+      status: 'Developing',
+      icon: '🚢'
+    },
+    {
+      phase: 'Phase 3',
+      title: 'Export Ready Certificate',
+      desc: 'Sertifikasi AI untuk compliance EUDR, USDA, JAS. Audit trail transparan via blockchain.',
+      status: 'Planned',
+      icon: '📜'
+    },
+    {
+      phase: 'Phase 3',
+      title: 'Carbon Credits',
+      desc: 'Monetisasi jejak karbon dari pertanian berkelanjutan. Tokenisasi di pasar karbon internasional.',
+      status: 'Planned',
+      icon: '🌱'
+    }
+  ]
 
-    const url = buildWhatsAppUrl(phone, message);
-    window.open(url, "_blank");
-  };
+  // Data Zona Komoditas
+  const zonaKomoditas = [
+    {
+      zona: 'Zona Agri Hulu',
+      jenis: 'Bahan Mentah',
+      contoh: 'Kopi, Coklat, Rempah, Vanili, Beras',
+      target: 'Ekspor Global',
+      icon: '🌾',
+      gradient: 'from-green-600 to-emerald-600'
+    },
+    {
+      zona: 'Zona Agri Olahan',
+      jenis: 'Nilai Tambah',
+      contoh: 'Kopi Roasted, Coklat Bar, Minyak Kelapa',
+      target: 'B2B & B2C',
+      icon: '🍫',
+      gradient: 'from-amber-600 to-orange-600'
+    },
+    {
+      zona: 'Zona Perikanan',
+      jenis: 'Laut & Darat',
+      contoh: 'Ikan, Udang, Rumput Laut',
+      target: 'Jepang, Korea, EU',
+      icon: '🐟',
+      gradient: 'from-blue-600 to-cyan-600'
+    },
+    {
+      zona: 'Zona Peternakan',
+      jenis: 'Hasil Ternak',
+      contoh: 'Madu, Telur Organik, Susu Segar',
+      target: 'Domestik & ASEAN',
+      icon: '🐄',
+      gradient: 'from-purple-600 to-pink-600'
+    }
+  ]
+
+  // Data Cara Bergabung
+  const caraBergabung = [
+    {
+      tier: 'Tier 1 - Petani Digital',
+      harga: 'GRATIS',
+      benefit: [
+        'Kartu Anggota Digital (Blockchain Passport)',
+        'Akses JE-P3 Academy Tingkat 1 (20 jam)',
+        'Harga pasar real-time untuk komoditas',
+        'Basic listing di marketplace',
+        'Akses JP3 Pay dasar'
+      ],
+      cocok: 'Petani/Pekebun individu yang ingin mulai terkoneksi',
+      highlight: false
+    },
+    {
+      tier: 'Tier 2 - Founding Member',
+      harga: 'Rp 250.000',
+      benefit: [
+        'Semua benefit Tier 1',
+        'Profil di Direktori Pengusaha Nasional',
+        'Badge Founding Member eksklusif',
+        'Prioritas pelatihan batch awal',
+        'Referral system (ajak 10 orang = komisi)',
+        'Hak suara di Munas'
+      ],
+      cocok: 'Pengusaha individu yang ingin naik kelas',
+      highlight: false
+    },
+    {
+      tier: 'Tier 3 - Koperasi/BUMDes',
+      harga: 'Rp 2.500.000',
+      benefit: [
+        'Semua benefit Tier 2',
+        'Hak upload produk ke Marketplace Zonasi',
+        'Akses modul agregasi ekspor',
+        'Slot prioritas hub desa',
+        'Undangan Koperasi Digital Nasional 2x/tahun',
+        'HAK USAHA OPERASIONAL via KNMP',
+        'Akses gerai sembako koperasi'
+      ],
+      cocok: 'Koperasi, BUMDes, Pengusaha siap ekspor',
+      highlight: true
+    }
+  ]
+
+  // Data Alignment KDMP
+  const kdmpData = [
+    {
+      unit: 'Pergudangan/Cold Storage',
+      knmp: 'IoT Monitoring + Blockchain Tracking',
+      icon: '🏭'
+    },
+    {
+      unit: 'Gerai Sembako',
+      knmp: 'KNMP Supply Chain Network',
+      icon: '🏪'
+    },
+    {
+      unit: 'Simpan Pinjam',
+      knmp: 'JP3 Pay + Blockchain Audit Trail',
+      icon: '💰'
+    },
+    {
+      unit: 'Logistik Desa',
+      knmp: 'Agen Multi-Ekspedisi + Pos Indonesia',
+      icon: '🚚'
+    },
+    {
+      unit: 'Apotek Desa',
+      knmp: 'KNMP Distributor Network',
+      icon: '💊'
+    },
+    {
+      unit: 'Klinik Kesehatan',
+      knmp: 'Pelatihan via JE-P3 Academy',
+      icon: '🏥'
+    }
+  ]
+
+  // Data Statistik Pangan
+  const statistikPangan = [
+    { angka: '83.763', label: 'Desa Target', suffix: '' },
+    { angka: '173', label: 'Kabupaten Potensi Ekspor', suffix: '' },
+    { angka: 'Rp 2-3T', label: 'Potensi Ekspor/Tahun', suffix: '' },
+    { angka: '17 Juta', label: 'Petani Indonesia', suffix: '' }
+  ]
+
+  // Data FAQ
+  const faqData = [
+    {
+      q: 'Siapa yang cocok bergabung di ekosistem pangan JE-P3?',
+      a: 'Semua pelaku pangan: petani, pekebun, nelayan, peternak, pengolah, koperasi, BUMDes, dan pedagang. Tier 1 gratis untuk petani individu, Tier 3 untuk yang mau akses penuh marketplace dan hak usaha operasional.'
+    },
+    {
+      q: 'Apa itu Marketplace Zonasi dan bagaimana cara kerjanya?',
+      a: 'Marketplace Zonasi adalah platform di mana setiap pengusaha upload produk/komoditasnya, lalu AI mengkategorikan dan mem-matchmaking dengan buyer sesuai zona (Agri, Perikanan, Peternakan, dll). Member T3+ bisa upload produk dengan SKU operasional.'
+    },
+    {
+      q: 'Bagaimana JE-P3 membantu petani yang tidak punya akses keuangan?',
+      a: 'Melalui JP3 Pay dan koperasi KNMP, petani bisa akses simpan pinjam dengan bunga maksimal 12%/tahun. Blockchain audit trail memastikan transparansi dan mengurangi risiko fraud.'
+    },
+    {
+      q: 'Apa hubungan JE-P3 dengan KDMP (Koperasi Desa Merah Putih)?',
+      a: 'KDMP adalah program pemerintah untuk 80.000 koperasi desa. KNMP (Koperasi Nusantara Merah Putih) sebagai bagian ekosistem JE-P3 menjadi partner supply chain digital, menyediakan teknologi, pelatihan, dan jaringan pasar untuk KDMP.'
+    },
+    {
+      q: 'Kapan saya bisa mulai ekspor melalui JE-P3?',
+      a: 'Phase 1 (sekarang): onboarding dan listing. Phase 2: agregasi dan cold chain aktif. Phase 3: sertifikasi ekspor dan buyer matching global. Member yang sudah terdaftar di Tier 3+ akan mendapat prioritas akses ke fitur ekspor.'
+    },
+    {
+      q: 'Apakah ada biaya tersembunyi setelah mendaftar?',
+      a: 'Tidak. Tier 1 gratis selamanya. Tier 2 dan 3 adalah pembayaran sekali seumur hidup. Untuk akses unit usaha operasional via KNMP, ada simpanan pokok koperasi (sesuai UU Koperasi) yang bersifat investasi dan bisa ditarik.'
+    }
+  ]
 
   return (
-    <main className="page">
-      {/* Top nav */}
-      <div className="topNav">
-        <div className="container topNavInner">
-          <div className="brand">
-            <span className="dot" />
-            <span>Ekosistem • Pangan</span>
-          </div>
-          <div className="navLinks">
-            {nav.map((n) => (
-              <a key={n.id} href={`#${n.id}`} className="navA">
-                {n.label}
-              </a>
-            ))}
-            <a className="navBtn" href="#cta">
-              Daftar
-            </a>
-          </div>
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-amber-50 dark:from-emerald-950 dark:via-gray-900 dark:to-amber-950">
+      {/* Hero Section */}
+      <section className="relative overflow-hidden">
+        {/* Background Decorations */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div className="absolute top-20 left-10 w-64 h-64 bg-emerald-400/20 rounded-full blur-3xl animate-pulse"></div>
+          <div className="absolute top-40 right-20 w-80 h-80 bg-amber-400/20 rounded-full blur-3xl animate-pulse"></div>
+          <div className="absolute bottom-20 left-1/3 w-72 h-72 bg-emerald-400/15 rounded-full blur-3xl animate-pulse"></div>
         </div>
-      </div>
 
-      {/* Hero */}
-      <section className="hero">
-        <div className="container">
-          <div className="heroGrid">
-            <div>
-              <div className="kicker">
-                <span className="kDot" />
-                Pangan Digital — dari sawah ke pasar global
-              </div>
-
-              <h1 className="h1">
-                Potong rantai pasok. Naikkan margin produsen. Bangun trust buyer.
-              </h1>
-
-              <p className="lead">
-                Marketplace terzonasi + agregasi volume + cold chain tracking → jalur tercepat
-                membuat komoditas desa menjadi bankable, repeat‑order, dan siap ekspor.
-              </p>
-
-              <div className="ctaRow">
-                <a className="btnPrimary" href="#cta">
-                  Daftar Sekarang
-                </a>
-                <a className="btnGhost" href="#roadmap">
-                  Lihat Roadmap
-                </a>
-              </div>
-
-              <div className="heroBadges">
-                <Pill>🌾 Desa‑first</Pill>
-                <Pill>🧊 Cold chain</Pill>
-                <Pill>🌍 Buyer global</Pill>
-                <Pill>🧾 Compliance</Pill>
-              </div>
-            </div>
-
-            <div className="heroPanel">
-              <div className="panelTop">
-                <div className="panelTitle">✨ Target Outcome (Ringkas)</div>
-                <div className="panelNote">
-                  Fokus: loss turun, share harga produsen naik, transaksi makin cepat.
-                </div>
-              </div>
-
-              <div className="metricGrid">
-                <div className="metric">
-                  <div className="metricLabel">Post‑harvest loss</div>
-                  <div className="metricValue">↓ signifikan</div>
-                  <div className="metricHelp">Cold chain + SOP pasca panen.</div>
-                </div>
-                <div className="metric">
-                  <div className="metricLabel">Rantai pasok</div>
-                  <div className="metricValue">Lebih pendek</div>
-                  <div className="metricHelp">Agregasi + buyer matching.</div>
-                </div>
-                <div className="metric">
-                  <div className="metricLabel">Akses pasar</div>
-                  <div className="metricValue">Lebih luas</div>
-                  <div className="metricHelp">Zonasi nasional → global.</div>
-                </div>
-                <div className="metric">
-                  <div className="metricLabel">Trust buyer</div>
-                  <div className="metricValue">Naik</div>
-                  <div className="metricHelp">Traceability & skor.</div>
-                </div>
-              </div>
-
-              <div className="panelDivider" />
-
-              <div className="panelCtas">
-                <a className="btnMini" href="#cta">
-                  Mulai dari Tier Gratis (Petani)
-                </a>
-                <a className="btnMini2" href="#cta">
-                  Tier Koperasi/BUMDes (Upload Produk)
-                </a>
-
-                {/* Mini RFQ */}
-                <div className="rfq">
-                  <div className="rfqTitle">Mini RFQ (Buyer) — 30 detik</div>
-                  <div className="rfqGrid">
-                    <input
-                      className="rfqIn"
-                      value={rfqKom}
-                      onChange={(e) => setRfqKom(e.target.value)}
-                      placeholder="Komoditas (contoh: kopi arabika)"
-                    />
-                    <input
-                      className="rfqIn"
-                      value={rfqVol}
-                      onChange={(e) => setRfqVol(e.target.value)}
-                      placeholder="Volume (contoh: 2 ton / 1 kontainer)"
-                    />
-                    <input
-                      className="rfqIn"
-                      value={rfqLoc}
-                      onChange={(e) => setRfqLoc(e.target.value)}
-                      placeholder="Tujuan / Kota"
-                    />
-                    <input
-                      className="rfqIn"
-                      value={rfqWa}
-                      onChange={(e) => setRfqWa(e.target.value)}
-                      placeholder="No. WhatsApp (contoh: 62812xxxx)"
-                      inputMode="tel"
-                    />
-                  </div>
-                  <button type="button" className="rfqBtn" onClick={onSendRfq}>
-                    Kirim RFQ via WhatsApp
-                  </button>
-                  <div className="rfqNote">
-                    Buyer bisa mulai dari RFQ dulu—tim/mitra follow‑up & bantu kurasi.
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Pain */}
-      <section id="pain" className="section">
-        <div className="container">
-          <SectionTitle
-            eyebrow="Masalah inti"
-            title="Kenapa pangan jadi prioritas #1?"
-            desc="Pangan adalah core value chain: dampaknya paling cepat terasa saat rantai pasok dipendekkan dan kualitas dijaga."
-          />
-
-          <div className="grid4">
-            {painPoints.map((c) => (
-              <div key={c.title} className="card">
-                <div className="cardTop">
-                  <span className="tag">{c.tag}</span>
-                  <span className="miniBadge">🛡️</span>
-                </div>
-                <div className="cardTitle">{c.title}</div>
-                <div className="cardDesc">{c.desc}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Solutions */}
-      <section id="solution" className="section soft">
-        <div className="container">
-          <SectionTitle
-            eyebrow="Solusi end‑to‑end"
-            title="Solusi JE‑P3 untuk Ekosistem Pangan"
-            desc="Start cepat (Phase 1), lalu scale operasional (Phase 2), lalu compliance & monetisasi data (Phase 3)."
-          />
-
-          <div className="grid3">
-            {solutions.map((c) => (
-              <div key={c.title} className="card cardGlow">
-                <div className="cardTop">
-                  <span className="tag tag2">{c.tag}</span>
-                  <span className="miniBadge">✨</span>
-                </div>
-                <div className="cardTitle">{c.title}</div>
-                <div className="cardDesc">{c.desc}</div>
-              </div>
-            ))}
+        <div className="container mx-auto px-4 py-12 md:py-20 relative z-10">
+          {/* Breadcrumb */}
+          <div className="flex items-center gap-2 mb-6">
+            <span className="text-emerald-600 dark:text-emerald-400 font-medium">Beranda</span>
+            <span className="text-gray-400">/</span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-medium">Ekosistem</span>
+            <span className="text-gray-400">/</span>
+            <span className="text-amber-600 dark:text-amber-400 font-semibold">Pangan</span>
           </div>
 
-          <div className="noteBox">
-            <div className="noteTitle">Catatan arsitektur</div>
-            <div className="noteText">
-              Halaman ini adalah front‑door narasi. Eksekusi operasional (SOP, transaksi,
-              agregasi, logistik) harus dijalankan oleh unit eksekutor dengan governance
-              yang rapi.
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Zoning */}
-      <section id="zoning" className="section">
-        <div className="container">
-          <SectionTitle
-            eyebrow="Zonasi komoditas"
-            title="Zona Pangan: dari hulu sampai hilir"
-            desc="Zonasi mempercepat buyer menemukan produsen, dan membantu desa fokus pada komoditas unggulan yang paling bankable."
-          />
-
-          <div className="tableWrap" role="region" aria-label="Tabel zonasi komoditas">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Zona</th>
-                  <th>Jenis</th>
-                  <th>Contoh</th>
-                  <th>Target pasar</th>
-                </tr>
-              </thead>
-              <tbody>
-                {commodityZones.map((r) => (
-                  <tr key={r.zone}>
-                    <td className="tdStrong">{r.zone}</td>
-                    <td>{r.jenis}</td>
-                    <td>{r.contoh}</td>
-                    <td>{r.target}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="miniCtas">
-            <a className="btnGhost" href="#cta">
-              Saya Petani/Pekebun (Mulai Gratis)
-            </a>
-            <a className="btnPrimary" href="#cta">
-              Saya Koperasi/BUMDes (Mulai Upload)
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section id="how" className="section soft">
-        <div className="container">
-          <SectionTitle
-            eyebrow="Cara kerja"
-            title="Alur praktis: dari desa sampai buyer"
-            desc="Ringkas, bisa dijalankan sekarang, dan scalable."
-          />
-
-          <div className="steps">
-            {[
-              {
-                no: 1,
-                t: "Daftar & aktifkan identitas",
-                d: "Petani mulai gratis; koperasi/BUMDes pilih tier operasional untuk upload & agregasi.",
-              },
-              {
-                no: 2,
-                t: "Pilih zona & komoditas unggulan",
-                d: "Produk masuk katalog terzonasi agar buyer cepat menemukan sesuai kebutuhan.",
-              },
-              {
-                no: 3,
-                t: "Kurasi kualitas & kesiapan",
-                d: "Standar data (foto, grade, asal) untuk membangun trust (bertahap).",
-              },
-              {
-                no: 4,
-                t: "Agregasi volume + pengiriman",
-                d: "Konsolidasi pasokan; cold chain diprioritaskan untuk komoditas sensitif.",
-              },
-              {
-                no: 5,
-                t: "Scale: ekspor kolektif",
-                d: "MOQ terpenuhi, margin naik, buyer repeat order karena kualitas konsisten.",
-              },
-            ].map((s) => (
-              <div key={s.no} className="step">
-                <div className="stepNo">{s.no}</div>
-                <div>
-                  <div className="stepTitle">{s.t}</div>
-                  <div className="stepDesc">{s.d}</div>
+          <div className="max-w-7xl mx-auto">
+            <div className="grid lg:grid-cols-2 gap-12 items-center">
+              {/* Left Content */}
+              <div className="space-y-6">
+                {/* Badge */}
+                <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-100 to-amber-100 dark:from-emerald-900/50 dark:to-amber-900/50 rounded-full border border-emerald-200 dark:border-emerald-800">
+                  <span className="text-2xl">🌾</span>
+                  <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">Ekosistem Pangan</span>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      {/* Roadmap */}
-      <section id="roadmap" className="section">
-        <div className="container">
-          <SectionTitle
-            eyebrow="Roadmap eksekusi"
-            title="Phase‑by‑phase (biar semua orang paham urutannya)"
-            desc="Eksekusi yang menang: bertahap, terukur, dan bisa dipertanggungjawabkan."
-          />
+                {/* Main Title */}
+                <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
+                  <span className="bg-gradient-to-r from-emerald-600 via-emerald-500 to-amber-600 bg-clip-text text-transparent">
+                    Agrikultur Digital
+                  </span>
+                  <br />
+                  <span className="text-gray-900 dark:text-white">Dari Sawah ke</span>
+                  <br />
+                  <span className="bg-gradient-to-r from-amber-600 to-emerald-600 bg-clip-text text-transparent">
+                    Pasar Global
+                  </span>
+                </h1>
 
-          <div className="phaseTabs" role="tablist" aria-label="Filter roadmap">
-            {(["All", "Phase 1", "Phase 2", "Phase 3"] as const).map((p) => (
-              <button
-                key={p}
-                type="button"
-                className={p === activePhase ? "tab tabOn" : "tab"}
-                onClick={() => setActivePhase(p)}
-                role="tab"
-                aria-selected={p === activePhase}
-              >
-                {p === "All" ? "Semua" : p}
-              </button>
-            ))}
-          </div>
+                {/* Subtitle */}
+                <p className="text-lg md:text-xl text-gray-700 dark:text-gray-300 leading-relaxed max-w-2xl">
+                  Menghubungkan petani dan pengusaha pangan Indonesia dengan buyer nasional-internasional melalui{' '}
+                  <span className="font-semibold text-emerald-600 dark:text-emerald-400">marketplace terzonasi</span>,{' '}
+                  <span className="font-semibold text-amber-600 dark:text-amber-400">verifikasi blockchain</span>, dan{' '}
+                  <span className="font-semibold text-emerald-600 dark:text-emerald-400">cold chain terintegrasi</span>.
+                </p>
 
-          <div className="roadmap">
-            {filteredRoadmap.map((r) => (
-              <div key={r.phase} className="roadCard">
-                <div className="roadTop">
-                  <span className="phase">{r.phase}</span>
-                  <span className="phaseLine" />
+                {/* CTA Buttons */}
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <a
+                    href="https://daftar.pppbisnis.com"
+                    className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-emerald-600 to-amber-600 hover:from-emerald-700 hover:to-amber-700 text-white font-bold rounded-2xl shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300"
+                  >
+                    <span>Daftar Sekarang</span>
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                    </svg>
+                  </a>
+                  <a
+                    href="#cara-bergabung"
+                    className="inline-flex items-center justify-center gap-2 px-8 py-4 border-2 border-emerald-600 dark:border-emerald-400 text-emerald-600 dark:text-emerald-400 font-bold rounded-2xl hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition-all duration-300"
+                  >
+                    <span>Lihat Tier & Benefit</span>
+                  </a>
                 </div>
-                <div className="roadTitle">{r.title}</div>
-                <div className="roadDesc">{r.desc}</div>
-                <ul className="bullets">
-                  {r.bullets.map((b) => (
-                    <li key={b}>{b}</li>
+
+                {/* Trust Badges */}
+                <div className="flex flex-wrap gap-3 pt-4">
+                  {['Desa-First', 'Blockchain Verified', 'Cold Chain', 'Export Ready'].map((badge) => (
+                    <span
+                      key={badge}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/80 dark:bg-gray-800/80 backdrop-blur rounded-full text-sm font-medium text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700"
+                    >
+                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                      {badge}
+                    </span>
                   ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          <div className="miniHint">
-            💡 Tips: mulai dari <b>Phase 1</b> untuk cashflow (listing + RFQ), lalu naik
-            ke <b>Phase 2</b> untuk menjaga kualitas (hub + cold chain).
-          </div>
-        </div>
-      </section>
-
-      {/* Super ideas */}
-      <section id="moats" className="section soft">
-        <div className="container">
-          <SectionTitle
-            eyebrow="Differentiators"
-            title="Super‑Ideas (yang bikin ini punya moats)"
-            desc="Trust layer + physical backbone + compliance = buyer berani commit volume."
-          />
-
-          <div className="grid3">
-            {superIdeas.map((s) => (
-              <div key={s.title} className="card cardGlow">
-                <div className="cardTop">
-                  <span className="tag tag2">Moat</span>
-                  <span className="miniBadge">🧠</span>
                 </div>
-                <div className="cardTitle">{s.title}</div>
-                <div className="cardDesc">{s.desc}</div>
               </div>
-            ))}
-          </div>
 
-          <div className="noteBox">
-            <div className="noteTitle">Moat statement (untuk pitch)</div>
-            <div className="noteText">
-              “Bukan marketplace biasa — kita membangun trust layer (score, audit trail) +
-              physical backbone (cold chain/logistik) sehingga transaksi pangan skala besar
-              jadi aman, bankable, dan repeatable.”
+              {/* Right Content - Stats Panel */}
+              <div>
+                <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-3xl border-2 border-emerald-200 dark:border-emerald-800 shadow-2xl overflow-hidden">
+                  {/* Panel Header */}
+                  <div className="bg-gradient-to-r from-emerald-600 to-amber-600 p-6">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center">
+                        <span className="text-2xl">📊</span>
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-bold text-white">Potensi Ekosistem Pangan</h3>
+                        <p className="text-emerald-100 text-sm">Target outcome yang terukur</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Stats Grid */}
+                  <div className="p-6">
+                    <div className="grid grid-cols-2 gap-4">
+                      {statistikPangan.map((stat, idx) => (
+                        <div
+                          key={idx}
+                          className="p-4 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 rounded-2xl border border-gray-200 dark:border-gray-700"
+                        >
+                          <div className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-emerald-600 to-amber-600 bg-clip-text text-transparent">
+                            {stat.angka}
+                          </div>
+                          <div className="text-xs text-gray-600 dark:text-gray-400 mt-1">{stat.label}</div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Divider */}
+                    <div className="my-6 border-t border-gray-200 dark:border-gray-700"></div>
+
+                    {/* Quick Actions */}
+                    <div className="space-y-3">
+                      <a
+                        href="https://daftar.pppbisnis.com"
+                        className="flex items-center justify-between p-4 bg-gradient-to-r from-emerald-50 to-amber-50 dark:from-emerald-900/30 dark:to-amber-900/30 rounded-xl border border-emerald-200 dark:border-emerald-800 hover:shadow-lg transition-all"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="text-2xl">👨‍🌾</span>
+                          <div>
+                            <div className="font-semibold text-gray-900 dark:text-white">Petani/Pekebun</div>
+                            <div className="text-sm text-gray-600 dark:text-gray-400">Mulai gratis - Tier 1</div>
+                          </div>
+                        </div>
+                        <svg className="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                      </a>
+                      <a
+                        href="https://daftar.pppbisnis.com"
+                        className="flex items-center justify-between p-4 bg-gradient-to-r from-amber-50 to-emerald-50 dark:from-amber-900/30 dark:to-emerald-900/30 rounded-xl border border-amber-200 dark:border-amber-800 hover:shadow-lg transition-all"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="text-2xl">🏛️</span>
+                          <div>
+                            <div className="font-semibold text-gray-900 dark:text-white">Koperasi/BUMDes</div>
+                            <div className="text-sm text-gray-600 dark:text-gray-400">Upload produk - Tier 3</div>
+                          </div>
+                        </div>
+                        <svg className="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* KDMP */}
-      <section id="kdmp" className="section">
-        <div className="container">
-          <SectionTitle
-            eyebrow="Alignment KDMP"
-            title="KDMP sebagai backbone fisik desa"
-            desc="Ketika unit cold storage + logistik KDMP berjalan, Pangan JE‑P3 punya eksekusi lapangan yang kuat untuk menjaga kualitas & SLA buyer."
-          />
-
-          <div className="govGrid">
-            {kdmpCards.map((k) => (
-              <div key={k.title} className="gov">
-                <div className="govTitle">{k.title}</div>
-                <div className="govDesc">{k.desc}</div>
+      {/* Masalah yang Diselesaikan */}
+      <section className="py-16 md:py-24 bg-gradient-to-b from-white to-gray-50 dark:from-gray-900 dark:to-gray-950">
+        <div className="container mx-auto px-4">
+          <div className="max-w-7xl mx-auto">
+            {/* Section Header */}
+            <div className="text-center mb-12">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-red-100 dark:bg-red-900/30 rounded-full border border-red-200 dark:border-red-800 mb-4">
+                <span className="text-xl">⚠️</span>
+                <span className="text-sm font-semibold text-red-700 dark:text-red-300">Masalah Kritis</span>
               </div>
-            ))}
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                Kenapa Pangan Jadi{' '}
+                <span className="bg-gradient-to-r from-red-600 to-amber-600 bg-clip-text text-transparent">
+                  Prioritas #1
+                </span>
+              </h2>
+              <p className="text-lg text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+                Pangan adalah core value chain: menyerap jutaan tenaga kerja desa, sensitif terhadap kualitas, 
+                dan paling cepat terasa dampaknya ketika rantai pasok dipendekkan.
+              </p>
+            </div>
+
+            {/* Problems Grid */}
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {masalahData.map((masalah, idx) => (
+                <div
+                  key={idx}
+                  className="group relative bg-white dark:bg-gray-900 rounded-3xl border border-gray-200 dark:border-gray-800 p-6 hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
+                >
+                  {/* Icon */}
+                  <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${masalah.warna} flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform`}>
+                    {masalah.icon}
+                  </div>
+                  
+                  {/* Number */}
+                  <div className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 dark:from-white dark:to-gray-300 bg-clip-text text-transparent mb-2">
+                    {masalah.angka}
+                  </div>
+                  
+                  {/* Label */}
+                  <div className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                    {masalah.label}
+                  </div>
+                  
+                  {/* Description */}
+                  <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                    {masalah.deskripsi}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Governance */}
-      <section id="gov" className="section soft">
-        <div className="container">
-          <SectionTitle
-            eyebrow="Governance yang rapi"
-            title="Batas peran (anti‑bentrok) — supaya ekosistem aman tumbuh"
-            desc="Memisahkan orkestrasi (narasi, standardisasi) dari eksekusi (operasional) menjaga trust publik & mitra."
-          />
-
-          <div className="govGrid">
-            {[
-              {
-                t: "JE‑P3 (pppbisnis.com)",
-                d: "Fokus why & where: narasi, standardisasi, kurasi jejaring, brand, orkestrasi lintas wilayah.",
-              },
-              {
-                t: "KNMP (eksekutor operasional)",
-                d: "Fokus how & run: operasional lapangan, unit usaha, SOP, transaksi, agregasi, logistik.",
-              },
-              {
-                t: "Portal Pendaftaran",
-                d: "CTA diarahkan ke pendaftaran agar journey jelas: daftar → aktif → eksekusi sesuai tier.",
-              },
-            ].map((g) => (
-              <div key={g.t} className="gov">
-                <div className="govTitle">{g.t}</div>
-                <div className="govDesc">{g.d}</div>
+      {/* Solusi JE-P3 */}
+      <section className="py-16 md:py-24 bg-gradient-to-b from-gray-50 to-emerald-50 dark:from-gray-950 dark:to-emerald-950/30">
+        <div className="container mx-auto px-4">
+          <div className="max-w-7xl mx-auto">
+            {/* Section Header */}
+            <div className="text-center mb-12">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-full border border-emerald-200 dark:border-emerald-800 mb-4">
+                <span className="text-xl">💡</span>
+                <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">Solusi End-to-End</span>
               </div>
-            ))}
-          </div>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                Solusi JE-P3 untuk{' '}
+                <span className="bg-gradient-to-r from-emerald-600 to-amber-600 bg-clip-text text-transparent">
+                  Ekosistem Pangan
+                </span>
+              </h2>
+              <p className="text-lg text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+                Dirancang bertahap: mulai dari katalog & buyer matching, naik ke agregasi + cold chain, 
+                lalu masuk compliance & monetisasi data.
+              </p>
+            </div>
 
-          <div className="miniCtas">
-            <a className="btnPrimary" href="#cta">
-              Daftar & Mulai Eksekusi
-            </a>
-            <a className="btnGhost" href="#zoning">
-              Lihat Zonasi
-            </a>
+            {/* Solutions Grid */}
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {solusiData.map((solusi, idx) => (
+                <div
+                  key={idx}
+                  className="group relative bg-white dark:bg-gray-900 rounded-3xl border-2 border-emerald-200 dark:border-emerald-800 p-6 hover:shadow-2xl hover:border-emerald-400 dark:hover:border-emerald-600 transition-all duration-500"
+                >
+                  {/* Phase Badge */}
+                  <div className="flex items-center justify-between mb-4">
+                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+                      solusi.status === 'Aktif' 
+                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'
+                        : solusi.status === 'Developing'
+                        ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300'
+                        : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300'
+                    }`}>
+                      {solusi.phase}
+                    </span>
+                    <span className="text-3xl">{solusi.icon}</span>
+                  </div>
+
+                  {/* Title */}
+                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                    {solusi.title}
+                  </h3>
+
+                  {/* Description */}
+                  <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+                    {solusi.desc}
+                  </p>
+
+                  {/* Status Indicator */}
+                  <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
+                    <div className="flex items-center gap-2">
+                      <span className={`w-2 h-2 rounded-full ${
+                        solusi.status === 'Aktif' ? 'bg-emerald-500 animate-pulse' 
+                        : solusi.status === 'Developing' ? 'bg-amber-500' 
+                        : 'bg-gray-400'
+                      }`}></span>
+                      <span className="text-sm text-gray-500 dark:text-gray-400">{solusi.status}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Architecture Note */}
+            <div className="mt-12 p-6 bg-gradient-to-r from-amber-50 to-emerald-50 dark:from-amber-900/20 dark:to-emerald-900/20 rounded-2xl border border-amber-200 dark:border-amber-800">
+              <div className="flex items-start gap-4">
+                <span className="text-3xl">📝</span>
+                <div>
+                  <h4 className="font-bold text-gray-900 dark:text-white mb-2">Catatan Arsitektur</h4>
+                  <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+                    Halaman ini adalah "front door" narasi & orkestrasi. Eksekusi operasional (transaksi, unit usaha, SOP lapangan) 
+                    berjalan di <span className="font-semibold text-emerald-600 dark:text-emerald-400">KNMP (Koperasi Nusantara Merah Putih)</span> 
+                    sebagai eksekutor sesuai tata kelola ekosistem JE-P3.
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* FAQ */}
-      <section id="faq" className="section">
-        <div className="container">
-          <SectionTitle
-            eyebrow="FAQ"
-            title="Pertanyaan yang paling sering muncul"
-            desc="Jawaban tegas supaya trust tidak bocor."
-          />
+      {/* Zona Komoditas */}
+      <section className="py-16 md:py-24 bg-gradient-to-b from-emerald-50 to-white dark:from-emerald-950/30 dark:to-gray-900">
+        <div className="container mx-auto px-4">
+          <div className="max-w-7xl mx-auto">
+            {/* Section Header */}
+            <div className="text-center mb-12">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-amber-100 dark:bg-amber-900/30 rounded-full border border-amber-200 dark:border-amber-800 mb-4">
+                <span className="text-xl">🗺️</span>
+                <span className="text-sm font-semibold text-amber-700 dark:text-amber-300">Zonasi Komoditas</span>
+              </div>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                Zona Pangan:{' '}
+                <span className="bg-gradient-to-r from-emerald-600 to-amber-600 bg-clip-text text-transparent">
+                  Dari Hulu ke Hilir
+                </span>
+              </h2>
+              <p className="text-lg text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+                Zonasi membantu buyer menemukan produk lebih cepat, dan membantu desa fokus pada komoditas unggulan yang paling bankable.
+              </p>
+            </div>
 
-          <div className="faq">
-            {faq.map((f) => (
-              <details key={f.q} className="qa">
-                <summary>{f.q}</summary>
-                <div className="qaBody">{f.a}</div>
-              </details>
-            ))}
+            {/* Zones Table */}
+            <div className="bg-white dark:bg-gray-900 rounded-3xl border-2 border-emerald-200 dark:border-emerald-800 shadow-xl overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="bg-gradient-to-r from-emerald-600 to-amber-600">
+                      <th className="px-6 py-4 text-left text-white font-bold">Zona</th>
+                      <th className="px-6 py-4 text-left text-white font-bold">Jenis</th>
+                      <th className="px-6 py-4 text-left text-white font-bold">Contoh Komoditas</th>
+                      <th className="px-6 py-4 text-left text-white font-bold">Target Pasar</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {zonaKomoditas.map((zona, idx) => (
+                      <tr 
+                        key={idx}
+                        className="border-b border-gray-100 dark:border-gray-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors"
+                      >
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3">
+                            <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${zona.gradient} flex items-center justify-center text-xl`}>
+                              {zona.icon}
+                            </div>
+                            <span className="font-bold text-gray-900 dark:text-white">{zona.zona}</span>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 text-gray-600 dark:text-gray-400">{zona.jenis}</td>
+                        <td className="px-6 py-4 text-gray-600 dark:text-gray-400">{zona.contoh}</td>
+                        <td className="px-6 py-4">
+                          <span className="px-3 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 rounded-full text-sm font-medium">
+                            {zona.target}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* CTA */}
+            <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
+              <a
+                href="https://daftar.pppbisnis.com"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 border-2 border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-semibold rounded-xl hover:border-emerald-500 hover:text-emerald-600 dark:hover:border-emerald-400 dark:hover:text-emerald-400 transition-all"
+              >
+                <span>👨‍🌾 Saya Petani/Pekebun</span>
+              </a>
+              <a
+                href="https://daftar.pppbisnis.com"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-600 to-amber-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all"
+              >
+                <span>🏛️ Saya Koperasi/BUMDes</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Cara Bergabung */}
+      <section id="cara-bergabung" className="py-16 md:py-24 bg-gradient-to-b from-white to-amber-50 dark:from-gray-900 dark:to-amber-950/20">
+        <div className="container mx-auto px-4">
+          <div className="max-w-7xl mx-auto">
+            {/* Section Header */}
+            <div className="text-center mb-12">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-full border border-emerald-200 dark:border-emerald-800 mb-4">
+                <span className="text-xl">🚀</span>
+                <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">Mulai Bergabung</span>
+              </div>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                Cara{' '}
+                <span className="bg-gradient-to-r from-emerald-600 to-amber-600 bg-clip-text text-transparent">
+                  Bergabung
+                </span>
+              </h2>
+              <p className="text-lg text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+                Pilih tier yang sesuai dengan kebutuhan Anda. Semua tier mendapat akses ke ekosistem pangan JE-P3.
+              </p>
+            </div>
+
+            {/* Pricing Cards */}
+            <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
+              {caraBergabung.map((tier, idx) => (
+                <div
+                  key={idx}
+                  className={`relative bg-white dark:bg-gray-900 rounded-3xl border-2 ${
+                    tier.highlight 
+                      ? 'border-amber-400 dark:border-amber-600 shadow-2xl scale-105' 
+                      : 'border-gray-200 dark:border-gray-800 shadow-xl'
+                  } p-6 lg:p-8 transition-all duration-500 hover:-translate-y-2`}
+                >
+                  {/* Popular Badge */}
+                  {tier.highlight && (
+                    <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-amber-500 to-emerald-500 text-white font-bold text-sm rounded-full shadow-lg">
+                      PALING POPULER
+                    </div>
+                  )}
+
+                  {/* Tier Name */}
+                  <div className="text-center mb-6">
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{tier.tier}</h3>
+                    <div className="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-emerald-600 to-amber-600 bg-clip-text text-transparent">
+                      {tier.harga}
+                    </div>
+                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">{tier.cocok}</p>
+                  </div>
+
+                  {/* Benefits List */}
+                  <div className="space-y-3 mb-6">
+                    {tier.benefit.map((b, i) => (
+                      <div key={i} className="flex items-start gap-3">
+                        <svg className={`w-5 h-5 mt-0.5 flex-shrink-0 ${tier.highlight ? 'text-amber-500' : 'text-emerald-500'}`} fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                        </svg>
+                        <span className="text-sm text-gray-600 dark:text-gray-400">{b}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* CTA Button */}
+                  <a
+                    href="https://daftar.pppbisnis.com"
+                    className={`block w-full text-center py-3 px-6 rounded-xl font-bold transition-all ${
+                      tier.highlight
+                        ? 'bg-gradient-to-r from-amber-500 to-emerald-500 text-white hover:from-amber-600 hover:to-emerald-600 shadow-lg'
+                        : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/30'
+                    }`}
+                  >
+                    Daftar Sekarang
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Alignment KDMP */}
+      <section className="py-16 md:py-24 bg-gradient-to-b from-amber-50 to-emerald-50 dark:from-amber-950/20 dark:to-emerald-950/20">
+        <div className="container mx-auto px-4">
+          <div className="max-w-7xl mx-auto">
+            {/* Section Header */}
+            <div className="text-center mb-12">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-red-100 dark:bg-red-900/30 rounded-full border border-red-200 dark:border-red-800 mb-4">
+                <span className="text-xl">🇮🇩</span>
+                <span className="text-sm font-semibold text-red-700 dark:text-red-300">Program Nasional</span>
+              </div>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                Alignment dengan{' '}
+                <span className="bg-gradient-to-r from-red-600 to-amber-600 bg-clip-text text-transparent">
+                  KDMP Pemerintah
+                </span>
+              </h2>
+              <p className="text-lg text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+                <strong>80.000 Koperasi Desa Merah Putih (KDMP)</strong> adalah program pemerintah terbesar dalam sejarah koperasi Indonesia. 
+                KNMP menjadi partner supply chain digital untuk memastikan KDMP beroperasi secara efektif.
+              </p>
+            </div>
+
+            {/* KDMP Stats */}
+            <div className="grid md:grid-cols-3 gap-6 mb-12">
+              <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-3xl p-6 text-white text-center shadow-xl">
+                <div className="text-4xl font-bold mb-2">Rp 90 T</div>
+                <div className="text-red-100">Anggaran Q1 2026</div>
+              </div>
+              <div className="bg-gradient-to-br from-amber-500 to-amber-600 rounded-3xl p-6 text-white text-center shadow-xl">
+                <div className="text-4xl font-bold mb-2">80.000</div>
+                <div className="text-amber-100">Target KDMP Nasional</div>
+              </div>
+              <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-3xl p-6 text-white text-center shadow-xl">
+                <div className="text-4xl font-bold mb-2">24.190</div>
+                <div className="text-emerald-100">Gerai Aktif (Feb 2026)</div>
+              </div>
+            </div>
+
+            {/* KDMP Units Grid */}
+            <div className="bg-white dark:bg-gray-900 rounded-3xl border-2 border-emerald-200 dark:border-emerald-800 shadow-xl p-6 lg:p-8">
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-6 text-center">
+                6 Unit Usaha KDMP + Solusi KNMP
+              </h3>
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {kdmpData.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-start gap-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700"
+                  >
+                    <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-amber-500 rounded-xl flex items-center justify-center text-2xl flex-shrink-0">
+                      {item.icon}
+                    </div>
+                    <div>
+                      <div className="font-semibold text-gray-900 dark:text-white">{item.unit}</div>
+                      <div className="text-sm text-emerald-600 dark:text-emerald-400">{item.knmp}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Quote */}
+            <div className="mt-8 p-6 bg-gradient-to-r from-emerald-100 to-amber-100 dark:from-emerald-900/30 dark:to-amber-900/30 rounded-2xl border border-emerald-200 dark:border-emerald-800">
+              <div className="flex items-center gap-4">
+                <span className="text-4xl">💬</span>
+                <div>
+                  <p className="text-lg font-semibold text-gray-900 dark:text-white italic">
+                    "Koperasi Anda sudah dibangun pemerintah — KNMP membuatnya MENGHASILKAN."
+                  </p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+                    KNMP menjadi "Operating System" untuk KDMP: menyediakan teknologi, pelatihan, dan jaringan pasar.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ Section */}
+      <section className="py-16 md:py-24 bg-gradient-to-b from-emerald-50 to-white dark:from-emerald-950/20 dark:to-gray-900">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto">
+            {/* Section Header */}
+            <div className="text-center mb-12">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-full border border-emerald-200 dark:border-emerald-800 mb-4">
+                <span className="text-xl">❓</span>
+                <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">FAQ</span>
+              </div>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                Pertanyaan yang{' '}
+                <span className="bg-gradient-to-r from-emerald-600 to-amber-600 bg-clip-text text-transparent">
+                  Sering Diajukan
+                </span>
+              </h2>
+            </div>
+
+            {/* FAQ Accordion */}
+            <div className="space-y-4">
+              {faqData.map((faq, idx) => (
+                <div
+                  key={idx}
+                  className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-lg overflow-hidden"
+                >
+                  <button
+                    onClick={() => setActiveFaq(activeFaq === idx ? null : idx)}
+                    className="w-full flex items-center justify-between p-6 text-left"
+                  >
+                    <span className="font-semibold text-gray-900 dark:text-white pr-4">{faq.q}</span>
+                    <svg
+                      className={`w-6 h-6 text-emerald-600 flex-shrink-0 transition-transform duration-300 ${
+                        activeFaq === idx ? 'rotate-180' : ''
+                      }`}
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  <div
+                    className={`overflow-hidden transition-all duration-300 ${
+                      activeFaq === idx ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+                    }`}
+                  >
+                    <div className="px-6 pb-6 text-gray-600 dark:text-gray-400 leading-relaxed">
+                      {faq.a}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
       {/* Final CTA */}
-      <section id="cta" className="finalCta">
-        <div className="container">
-          <div className="finalBox">
-            <div>
-              <div className="finalTitle">
-                Siap jadikan komoditas desa Anda bankable dan siap pasar?
+      <section className="py-16 md:py-24">
+        <div className="container mx-auto px-4">
+          <div className="max-w-5xl mx-auto">
+            <div className="relative bg-gradient-to-r from-emerald-600 via-emerald-500 to-amber-600 rounded-3xl p-8 lg:p-12 shadow-2xl overflow-hidden">
+              {/* Background Pattern */}
+              <div className="absolute inset-0 opacity-10">
+                <div className="absolute top-0 left-0 w-40 h-40 bg-white rounded-full -translate-x-1/2 -translate-y-1/2"></div>
+                <div className="absolute bottom-0 right-0 w-60 h-60 bg-white rounded-full translate-x-1/3 translate-y-1/3"></div>
               </div>
-              <div className="finalDesc">
-                Mulai sederhana: daftar → pilih zona → rapikan listing → bergerak ke agregasi
-                → buyer matching → scale.
+
+              <div className="relative z-10 text-center">
+                <span className="text-5xl mb-4 block">🌾</span>
+                <h2 className="text-2xl md:text-4xl font-bold text-white mb-4">
+                  Siap Jadikan Komoditas Desa Anda "Bankable" dan Siap Pasar?
+                </h2>
+                <p className="text-emerald-100 text-lg mb-8 max-w-2xl mx-auto">
+                  Mulai dari yang paling sederhana: daftar, pilih zona, rapikan listing, 
+                  lalu bergerak ke agregasi & buyer matching.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <a
+                    href="https://daftar.pppbisnis.com"
+                    className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-emerald-700 font-bold rounded-2xl shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all"
+                  >
+                    <span>Daftar Sekarang</span>
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                    </svg>
+                  </a>
+                  <a
+                    href="#cara-bergabung"
+                    className="inline-flex items-center justify-center gap-2 px-8 py-4 border-2 border-white text-white font-bold rounded-2xl hover:bg-white/10 transition-all"
+                  >
+                    <span>Lihat Tier & Benefit</span>
+                  </a>
+                </div>
               </div>
-            </div>
-            <div className="finalBtns">
-              <a className="btnPrimary" href="#">
-                Daftar Sekarang
-              </a>
-              <a className="btnGhost" href="#roadmap">
-                Baca Roadmap
-              </a>
             </div>
           </div>
         </div>
       </section>
 
-      <footer className="footer">
-        <div className="container footInner">
-          <div className="footText">
-            © {new Date().getFullYear()} JE‑P3 • Ekosistem Pangan Digital
-          </div>
-          <div className="footLinks">
-            <a className="footA" href="#">
-              Portal Utama
-            </a>
-            <a className="footB" href="#cta">
-              Daftar
-            </a>
+      {/* Footer Note */}
+      <div className="py-8 bg-gray-900 dark:bg-gray-950">
+        <div className="container mx-auto px-4">
+          <div className="max-w-5xl mx-auto text-center">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              <strong>Disclaimer:</strong> JE-P3 adalah Perkumpulan Berbadan Hukum yang bersifat nirlaba. 
+              Keanggotaan bukan merupakan instrumen investasi dan tidak menjanjikan keuntungan finansial. 
+              Sesuai ADART Pasal 8A ayat 6.
+            </p>
+            <div className="flex items-center justify-center gap-4 mt-4 text-xs text-gray-600 dark:text-gray-500">
+              <span>© 2026 JE-P3</span>
+              <span>•</span>
+              <a href="https://pppbisnis.com" className="hover:text-emerald-400 transition-colors">pppbisnis.com</a>
+              <span>•</span>
+              <a href="https://daftar.pppbisnis.com" className="hover:text-emerald-400 transition-colors">daftar.pppbisnis.com</a>
+            </div>
           </div>
         </div>
-      </footer>
-
-      {/* IMPORTANT: keep this CSS template literal COMPLETE and closed */}
-      <style>{`
-        :root { color-scheme: light; }
-        * { box-sizing: border-box; }
-        .page {
-          background:
-            radial-gradient(900px 380px at 20% 0%, rgba(22,163,74,.14), transparent 62%),
-            radial-gradient(900px 420px at 85% 6%, rgba(14,165,164,.12), transparent 60%),
-            linear-gradient(180deg, #ffffff 0%, #fbfffb 42%, #f6fff7 100%);
-          min-height: 100vh;
-          color: #0b1220;
-          padding-bottom: 24px;
-        }
-        .container { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
-
-        .topNav {
-          position: sticky; top: 0; z-index: 50;
-          border-bottom: 1px solid rgba(15, 23, 42, .08);
-          backdrop-filter: blur(10px);
-          background: rgba(255,255,255,.78);
-        }
-        .topNavInner { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; gap: 12px; }
-        .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: -.01em; }
-        .dot {
-          width: 10px; height: 10px; border-radius: 999px;
-          background: linear-gradient(90deg, ${BRAND.primary}, ${BRAND.primary2});
-          box-shadow: 0 0 0 5px rgba(22,163,74,.10);
-        }
-        .navLinks { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
-        .navA {
-          text-decoration: none; color: rgba(15, 23, 42, .82);
-          font-size: 12px; padding: 7px 10px; border-radius: 999px;
-          border: 1px solid rgba(15, 23, 42, .10);
-          background: rgba(255,255,255,.7);
-        }
-        .navA:hover { border-color: rgba(22,163,74,.35); }
-        .navBtn {
-          text-decoration: none; color: white; font-size: 12px; font-weight: 900;
-          padding: 8px 12px; border-radius: 999px;
-          background: linear-gradient(90deg, ${BRAND.primary}, ${BRAND.primary2});
-          border: 1px solid rgba(2,6,23,.10);
-          box-shadow: 0 10px 24px rgba(22,163,74,.18);
-        }
-
-        .hero { padding: 52px 0 28px; }
-        .heroGrid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 28px; align-items: start; }
-        @media (max-width: 980px) {
-          .heroGrid { grid-template-columns: 1fr; }
-          .navLinks { display: none; }
-        }
-
-        .kicker {
-          display: inline-flex; align-items: center; gap: 10px; padding: 8px 12px;
-          border: 1px solid rgba(15,23,42,.10); border-radius: 999px;
-          background: rgba(255,255,255,.85);
-          color: rgba(15,23,42,.74); font-size: 13px;
-        }
-        .kDot {
-          width: 8px; height: 8px; border-radius: 999px;
-          background: linear-gradient(90deg, ${BRAND.primary}, ${BRAND.primary2});
-          box-shadow: 0 0 0 5px rgba(22,163,74,.10);
-        }
-        .h1 { margin: 14px 0 10px; font-size: 44px; line-height: 1.08; letter-spacing: -0.02em; }
-        @media (max-width: 640px) { .h1 { font-size: 34px; } }
-        .lead { margin: 0; color: rgba(15,23,42,.72); font-size: 16px; line-height: 1.6; max-width: 62ch; }
-
-        .ctaRow { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
-        .btnPrimary {
-          display: inline-flex; align-items: center; justify-content: center;
-          padding: 12px 16px; border-radius: 12px;
-          background: linear-gradient(90deg, ${BRAND.primary}, ${BRAND.primary2});
-          color: white; text-decoration: none; font-weight: 900;
-          border: 1px solid rgba(2,6,23,.08);
-          box-shadow: 0 12px 28px rgba(22,163,74,.18);
-        }
-        .btnGhost {
-          display: inline-flex; align-items: center; justify-content: center;
-          padding: 12px 16px; border-radius: 12px;
-          background: rgba(255,255,255,.82);
-          color: rgba(15,23,42,.86);
-          text-decoration: none; font-weight: 850;
-          border: 1px solid rgba(15,23,42,.10);
-        }
-        .heroBadges { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
-        .pill {
-          display: inline-flex; align-items: center; gap: 8px;
-          padding: 8px 10px; border-radius: 999px;
-          border: 1px solid rgba(15,23,42,.10);
-          background: rgba(255,255,255,.85);
-          color: rgba(15,23,42,.82);
-          font-size: 13px;
-        }
-
-        .heroPanel {
-          border: 1px solid rgba(15,23,42,.10);
-          border-radius: 16px;
-          background: rgba(255,255,255,.88);
-          overflow: hidden;
-          box-shadow: 0 18px 40px rgba(2,6,23,.06);
-        }
-        .panelTop {
-          padding: 16px;
-          border-bottom: 1px solid rgba(15,23,42,.08);
-          background: linear-gradient(180deg, rgba(22,163,74,.10), rgba(255,255,255,.85));
-        }
-        .panelTitle { font-weight: 950; letter-spacing: -0.01em; }
-        .panelNote { margin-top: 6px; color: rgba(15,23,42,.68); font-size: 13px; line-height: 1.5; }
-        .metricGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; }
-        .metric {
-          border: 1px solid rgba(15,23,42,.10);
-          border-radius: 14px;
-          background: rgba(255,255,255,.9);
-          padding: 12px;
-        }
-        .metricLabel { color: rgba(15,23,42,.62); font-size: 12px; }
-        .metricValue { margin-top: 6px; font-size: 16px; font-weight: 950; }
-        .metricHelp { margin-top: 6px; color: rgba(15,23,42,.62); font-size: 12px; line-height: 1.5; }
-        .panelDivider { border-top: 1px solid rgba(15,23,42,.08); }
-        .panelCtas { padding: 14px 16px; display: grid; grid-template-columns: 1fr; gap: 10px; }
-        .btnMini, .btnMini2 {
-          display: inline-flex; justify-content: center; text-decoration: none; border-radius: 12px;
-          padding: 10px 12px; font-weight: 900; font-size: 13px;
-        }
-        .btnMini { background: rgba(255,255,255,.9); border: 1px solid rgba(15,23,42,.10); color: rgba(15,23,42,.86); }
-        .btnMini2 { background: rgba(22,163,74,.12); border: 1px solid rgba(22,163,74,.22); color: rgba(15,23,42,.88); }
-
-        .rfq {
-          margin-top: 8px;
-          border: 1px dashed rgba(22,163,74,.35);
-          border-radius: 14px;
-          background: rgba(240, 253, 244, .65);
-          padding: 12px;
-        }
-        .rfqTitle { font-weight: 950; font-size: 13px; margin-bottom: 8px; }
-        .rfqGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        @media (max-width: 520px) { .rfqGrid { grid-template-columns: 1fr; } }
-        .rfqIn {
-          width: 100%;
-          padding: 10px 10px;
-          border-radius: 12px;
-          border: 1px solid rgba(15,23,42,.12);
-          background: rgba(255,255,255,.92);
-          color: rgba(15,23,42,.92);
-          font-size: 13px;
-          outline: none;
-        }
-        .rfqIn:focus {
-          border-color: rgba(22,163,74,.45);
-          box-shadow: 0 0 0 4px rgba(22,163,74,.12);
-        }
-        .rfqBtn {
-          margin-top: 10px;
-          width: 100%;
-          border: 0;
-          border-radius: 12px;
-          padding: 10px 12px;
-          font-weight: 950;
-          cursor: pointer;
-          background: linear-gradient(90deg, ${BRAND.primary}, ${BRAND.primary2});
-          color: white;
-          box-shadow: 0 10px 22px rgba(22,163,74,.18);
-        }
-        .rfqNote { margin-top: 8px; color: rgba(15,23,42,.66); font-size: 12px; line-height: 1.45; }
-
-        .section { padding: 46px 0; }
-        .soft {
-          background: rgba(22,163,74,.04);
-          border-top: 1px solid rgba(15,23,42,.06);
-          border-bottom: 1px solid rgba(15,23,42,.06);
-        }
-        .secTitle { margin-bottom: 18px; }
-        .eyebrow { color: rgba(15,23,42,.62); font-size: 12px; text-transform: uppercase; letter-spacing: .16em; }
-        .h2 { margin: 8px 0 8px; font-size: 26px; letter-spacing: -0.02em; }
-        .p { margin: 0; color: rgba(15,23,42,.68); line-height: 1.6; max-width: 80ch; }
-
-        .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-        @media (max-width: 980px) { .grid4 { grid-template-columns: 1fr 1fr; } }
-        @media (max-width: 520px) { .grid4 { grid-template-columns: 1fr; } }
-
-        .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-        @media (max-width: 980px) { .grid3 { grid-template-columns: 1fr 1fr; } }
-        @media (max-width: 520px) { .grid3 { grid-template-columns: 1fr; } }
-
-        .card {
-          border: 1px solid rgba(15,23,42,.10);
-          border-radius: 16px;
-          background: rgba(255,255,255,.92);
-          padding: 14px;
-          box-shadow: 0 14px 30px rgba(2,6,23,.05);
-        }
-        .cardGlow {
-          background: linear-gradient(180deg, rgba(240,253,244,.85), rgba(255,255,255,.92));
-          border-color: rgba(22,163,74,.22);
-        }
-        .cardTop { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-        .tag {
-          font-size: 12px; padding: 6px 10px; border-radius: 999px;
-          background: rgba(255,255,255,.9);
-          border: 1px solid rgba(15,23,42,.10);
-          color: rgba(15,23,42,.72);
-        }
-        .tag2 { background: rgba(22,163,74,.12); border-color: rgba(22,163,74,.25); }
-        .miniBadge {
-          width: 34px; height: 34px; border-radius: 12px;
-          display: inline-flex; align-items: center; justify-content: center;
-          border: 1px solid rgba(15,23,42,.10);
-          background: rgba(255,255,255,.9);
-        }
-        .cardTitle { font-weight: 950; letter-spacing: -0.01em; margin-bottom: 6px; }
-        .cardDesc { color: rgba(15,23,42,.68); line-height: 1.55; font-size: 14px; }
-
-        .noteBox {
-          margin-top: 14px;
-          border: 1px dashed rgba(22,163,74,.30);
-          border-radius: 16px;
-          padding: 14px;
-          background: rgba(240,253,244,.55);
-        }
-        .noteTitle { font-weight: 950; margin-bottom: 6px; }
-        .noteText { color: rgba(15,23,42,.70); line-height: 1.55; font-size: 14px; }
-
-        .tableWrap { border: 1px solid rgba(15,23,42,.10); border-radius: 16px; overflow: hidden; background: rgba(255,255,255,.92); }
-        .table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 12px 12px; border-bottom: 1px solid rgba(15,23,42,.08); vertical-align: top; }
-        th {
-          text-align: left; font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
-          color: rgba(15,23,42,.68);
-          background: rgba(240,253,244,.70);
-        }
-        tr:last-child td { border-bottom: 0; }
-        .tdStrong { font-weight: 950; }
-
-        .miniCtas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
-
-        .steps { display: grid; gap: 10px; }
-        .step {
-          display: grid; grid-template-columns: 40px 1fr; gap: 12px;
-          border: 1px solid rgba(15,23,42,.10);
-          border-radius: 16px;
-          background: rgba(255,255,255,.92);
-          padding: 12px;
-        }
-        .stepNo {
-          width: 40px; height: 40px; border-radius: 14px;
-          background: rgba(22,163,74,.12);
-          border: 1px solid rgba(22,163,74,.22);
-          display: flex; align-items: center; justify-content: center;
-          font-weight: 950;
-        }
-        .stepTitle { font-weight: 950; margin-bottom: 4px; }
-        .stepDesc { color: rgba(15,23,42,.70); line-height: 1.55; font-size: 14px; }
-
-        .phaseTabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
-        .tab {
-          border: 1px solid rgba(15,23,42,.10);
-          background: rgba(255,255,255,.92);
-          border-radius: 999px;
-          padding: 8px 12px;
-          font-size: 12px;
-          font-weight: 950;
-          cursor: pointer;
-          color: rgba(15,23,42,.84);
-        }
-        .tabOn {
-          background: rgba(22,163,74,.12);
-          border-color: rgba(22,163,74,.28);
-          box-shadow: 0 10px 24px rgba(22,163,74,.14);
-        }
-        .miniHint {
-          margin-top: 12px;
-          color: rgba(15,23,42,.70);
-          font-size: 13px;
-          padding: 10px 12px;
-          border-radius: 14px;
-          background: rgba(240,253,244,.60);
-          border: 1px solid rgba(22,163,74,.18);
-        }
-
-        .roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-        @media (max-width: 980px) { .roadmap { grid-template-columns: 1fr; } }
-        .roadCard { border: 1px solid rgba(15,23,42,.10); border-radius: 16px; background: rgba(255,255,255,.92); padding: 14px; }
-        .roadTop { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-        .phase { font-size: 12px; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(22,163,74,.22); background: rgba(22,163,74,.10); color: rgba(15,23,42,.86); font-weight: 950; }
-        .phaseLine { flex: 1; height: 1px; background: rgba(15,23,42,.12); }
-        .roadTitle { font-weight: 950; margin-bottom: 6px; }
-        .roadDesc { color: rgba(15,23,42,.70); line-height: 1.55; font-size: 14px; margin-bottom: 10px; }
-        .bullets { margin: 0; padding-left: 18px; color: rgba(15,23,42,.70); line-height: 1.6; font-size: 14px; }
-
-        .govGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-        @media (max-width: 980px) { .govGrid { grid-template-columns: 1fr; } }
-        .gov { border: 1px solid rgba(15,23,42,.10); border-radius: 16px; background: rgba(255,255,255,.92); padding: 14px; }
-        .govTitle { font-weight: 950; margin-bottom: 6px; }
-        .govDesc { color: rgba(15,23,42,.70); line-height: 1.55; font-size: 14px; }
-
-        .faq { display: grid; gap: 10px; }
-        .qa { border: 1px solid rgba(15,23,42,.10); border-radius: 16px; background: rgba(255,255,255,.92); padding: 12px 14px; }
-        summary { cursor: pointer; font-weight: 950; list-style: none; color: rgba(15,23,42,.92); }
-        summary::-webkit-details-marker { display: none; }
-        .qaBody { margin-top: 8px; color: rgba(15,23,42,.70); line-height: 1.6; font-size: 14px; }
-
-        .finalCta { padding: 54px 0 70px; }
-        .finalBox {
-          border: 1px solid rgba(22,163,74,.25);
-          border-radius: 18px;
-          background:
-            radial-gradient(700px 250px at 20% 0%, rgba(22,163,74,.18), transparent 65%),
-            radial-gradient(700px 250px at 80% 20%, rgba(14,165,164,.14), transparent 65%),
-            rgba(255,255,255,.92);
-          padding: 18px;
-          display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap;
-          box-shadow: 0 22px 46px rgba(2,6,23,.06);
-        }
-        .finalTitle { font-weight: 980; letter-spacing: -0.01em; font-size: 18px; margin-bottom: 6px; }
-        .finalDesc { color: rgba(15,23,42,.70); line-height: 1.6; font-size: 14px; max-width: 70ch; }
-        .finalBtns { display: flex; gap: 10px; flex-wrap: wrap; }
-
-        .footer { border-top: 1px solid rgba(15,23,42,.08); padding: 26px 0 34px; background: rgba(255,255,255,.72); }
-        .footInner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-        .footText { color: rgba(15,23,42,.64); font-size: 13px; }
-        .footLinks { display: flex; gap: 10px; flex-wrap: wrap; }
-        .footA { text-decoration: none; color: rgba(15,23,42,.82); font-size: 12px; padding: 8px 10px; border-radius: 999px; border: 1px solid rgba(15,23,42,.10); background: rgba(255,255,255,.9); }
-        .footB { text-decoration: none; color: rgba(15,23,42,.88); font-size: 12px; font-weight: 950; padding: 8px 12px; border-radius: 999px; background: rgba(22,163,74,.12); border: 1px solid rgba(22,163,74,.22); }
-      `}</style>
-    </main>
-  );
+      </div>
+    </div>
+  )
 }
