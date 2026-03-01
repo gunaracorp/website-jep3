@@ -4,7 +4,7 @@ import { useState } from 'react'
 
 // =============================================
 // HALAMAN EKOSISTEM PANGAN - JE-P3
-// Dari Sawah ke Pasar Global
+// Dari Ladang ke Pasar Global
 // 100% Tailwind CSS Standar (tanpa plugin tambahan)
 // =============================================
 
@@ -278,7 +278,7 @@ export default function PagePangan() {
                     Agrikultur Digital
                   </span>
                   <br />
-                  <span className="text-gray-900 dark:text-white">Dari Sawah ke</span>
+                  <span className="text-gray-900 dark:text-white">Dari Ladang ke</span>
                   <br />
                   <span className="bg-gradient-to-r from-amber-600 to-emerald-600 bg-clip-text text-transparent">
                     Pasar Global
