@@ -53,7 +53,7 @@ const menuCategories = [
   {
     label: 'Ekosistem',
     items: [
-      { name: 'Pangan', href: '#pangan', icon: Leaf, description: 'Agrikultur digital' },
+      { name: 'Pangan', href: 'pangan', icon: Leaf, description: 'Agrikultur digital' },
       { name: 'Logistik', href: '#logistik', icon: Truck, description: 'Cold chain tracking' },
       { name: 'Jasa', href: '#jasa', icon: Wrench, description: 'Layanan pendukung' },
       { name: 'Holding', href: '#holding', icon: Building2, description: 'Grup usaha' },
