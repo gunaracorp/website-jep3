@@ -91,7 +91,7 @@ export function HeroSection() {
       </span>
     </>
   ),
-},
+}
     {
       text: 'Selamat Bergabung di JE-P3 - Transformasi Ekonomi Digital Indonesia',
     },
