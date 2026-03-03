@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { AnimatedIcon } from '@/components/ui/animated-icon'
+import { AnimatedIcon } from '@/components/ui/animated-icon' // Pastikan path ini benar di folder kamu
 
 import { ArrowRight, ChevronDown } from 'lucide-react'
 import { useState, useEffect, ReactNode } from 'react'
@@ -71,24 +71,16 @@ export function HeroSection() {
     })
   }, [])
 
+  // SLIDES MARQUEE
   const marqueeSlides: MarqueeSlide[] = [
     {
       text: 'JARINGAN EKOSISTEM Pengusaha Persatuan Pembangunan',
+      // Di sini kita pakai warna yang BRIGHT/CERAH karena background hijau tua
       content: (
         <>
-          <span className="text-black">
-            JARINGAN EKOSISTEM
-          </span>
-          <br />
-          <span className="text-green-600 font-semibold">
-            Pengusaha
-          </span>{' '}
-          <span className="text-yellow-400 font-semibold">
-            Persatuan
-          </span>{' '}
-          <span className="text-red-600 font-semibold">
-            Pembangunan
-          </span>
+          <span className="text-green-400">Pengusaha</span>{' '}
+          <span className="text-yellow-300">Persatuan</span>{' '}
+          <span className="text-red-400">Pembangunan</span>
         </>
       ),
     }, 
@@ -120,7 +112,7 @@ export function HeroSection() {
 
   return (
     <section className="relative min-h-[70vh] flex flex-col overflow-hidden">
-      {/* Marquee atas */}
+      {/* Marquee atas - Background Hijau Tua (Green-900) */}
       <div
         className="bg-green-900 py-4 md:py-5 relative overflow-hidden"
         onMouseEnter={() => setIsPaused(true)}
@@ -150,6 +142,7 @@ export function HeroSection() {
                       }}
                     >
                       <div className="flex items-center justify-center gap-4 md:gap-6">
+                        {/* LOGO MARQUEE - Sama seperti setting awal */}
                         <Image
                           src="/logo-jep3-uploaded.png"
                           alt="JE-P3 Logo"
@@ -158,6 +151,7 @@ export function HeroSection() {
                           className="w-16 h-16 md:w-20 md:h-20 object-contain"
                         />
                         <p className="text-center text-lg md:text-2xl lg:text-3xl font-bold text-white leading-tight">
+                          {/* Tampilan Teks Marquee */}
                           {slide.content || slide.text}
                         </p>
                       </div>
@@ -233,6 +227,7 @@ export function HeroSection() {
             {/* badge + typewriter */}
             <div className="inline-flex items-center gap-2 md:gap-4 px-4 md:px-6 py-3 md:py-4 bg-white dark:bg-gray-800 rounded-2xl border-2 border-green-600 dark:border-green-400 shadow-xl transition-all duration-700 animate-pop-in">
               <AnimatedIcon animation="pulse-glow" duration={2}>
+                {/* LOGO BADGE - Sama seperti setting awal */}
                 <Image
                   src="/logo-jep3-uploaded.png"
                   alt="JE-P3 Logo"
@@ -254,9 +249,14 @@ export function HeroSection() {
               <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-emerald-600 via-amber-600 to-emerald-600 bg-clip-text text-transparent leading-tight animate-gradient-text">
                 JE-P3
               </h1>
+              
+              {/* BAGIAN INI YANG DISESUAIKAN */}
+              {/* Warna teks disesuaikan agar nyaman di background terang, tapi tetap Hijau-Kuning-Merah */}
               <h2 className="text-2xl md:text-3xl font-semibold text-gray-900 dark:text-gray-100 leading-tight animate-text-reveal">
-                Jaringan Ekosistem Pengusaha{' '}
-                <span className="text-emerald-600 dark:text-emerald-400">Persatuan Pembangunan</span>
+                Jaringan Ekosistem{' '}
+                <span className="text-green-600 dark:text-green-400">Pengusaha</span>{' '}
+                <span className="text-amber-600 dark:text-amber-400">Persatuan</span>{' '}
+                <span className="text-red-600 dark:text-red-500">Pembangunan</span>
               </h2>
 
               {/* tagline diperbesar */}
@@ -339,6 +339,7 @@ export function HeroSection() {
                         duration={3 + index * 0.5}
                       >
                         <div className="p-2 bg-emerald-100 dark:bg-emerald-900/50 rounded-full icon-hover-lift icon-hover-glow">
+                          {/* LOGO STATS - Sama seperti setting awal */}
                           <Image
                             src="/logo-jep3-uploaded.png"
                             alt="JE-P3 Logo"
