@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { AnimatedIcon } from '@/components/ui/animated-icon' // Pastikan path ini benar di folder kamu
+import { AnimatedIcon } from '@/components/ui/animated-icon' 
 
 import { ArrowRight, ChevronDown } from 'lucide-react'
 import { useState, useEffect, ReactNode } from 'react'
@@ -255,7 +255,7 @@ export function HeroSection() {
               <h2 className="text-2xl md:text-3xl font-semibold text-gray-900 dark:text-gray-100 leading-tight animate-text-reveal">
                 Jaringan Ekosistem{' '}
                 <span className="text-green-600 dark:text-green-400">Pengusaha</span>{' '}
-                <span className="text-amber-600 dark:text-amber-400">Persatuan</span>{' '}
+                <span className="text-yellow-300 dark:text-yellow-400">Persatuan</span>{' '}
                 <span className="text-red-600 dark:text-red-500">Pembangunan</span>
               </h2>
 
