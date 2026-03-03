@@ -72,16 +72,26 @@ export function HeroSection() {
   }, [])
 
   const marqueeSlides: MarqueeSlide[] = [
-    {
-      text: 'JARINGAN EKOSISTEM Pengusaha Persatuan Pembangunan',
-      content: (
-        <>
-          JARINGAN EKOSISTEM
-          <br />
-          <span className="text-green-400">Pengusaha Persatuan Pembangunan</span>
-        </>
-      ),
-    },
+{
+  text: 'JARINGAN EKOSISTEM Pengusaha Persatuan Pembangunan',
+  content: (
+    <>
+      <span className="text-black">
+        JARINGAN EKOSISTEM
+      </span>
+      <br />
+      <span className="text-green-600 font-semibold">
+        Pengusaha
+      </span>{' '}
+      <span className="text-yellow-400 font-semibold">
+        Persatuan
+      </span>{' '}
+      <span className="text-red-600 font-semibold">
+        Pembangunan
+      </span>
+    </>
+  ),
+},
     {
       text: 'Selamat Bergabung di JE-P3 - Transformasi Ekonomi Digital Indonesia',
     },
