@@ -66,7 +66,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link
-                  href="/pppbisnis"
+                  href="https://www.pppbisnis.com/"
                   className="text-gray-400 hover:text-emerald-400 transition-colors flex items-center gap-2"
                 >
                   <span className="text-emerald-500">•</span>
@@ -75,7 +75,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link
-                  href="/pppdigital"
+                  href="https://pppdigital.id/"
                   className="text-gray-400 hover:text-emerald-400 transition-colors flex items-center gap-2"
                 >
                   <span className="text-emerald-500">•</span>
@@ -84,7 +84,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link
-                  href="/governance"
+                  href="/bakornas"
                   className="text-gray-400 hover:text-emerald-400 transition-colors flex items-center gap-2"
                 >
                   <span className="text-emerald-500">•</span>

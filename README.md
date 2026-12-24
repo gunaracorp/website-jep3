@@ -243,3 +243,30 @@ Each new feature should be tested against three filters:
 > engineered under the strategic direction of **Prabu Danling** –  
 > for a new economic civilization from Indonesian villages to the world.
 ```
+
+---
+
+## Integrasi Formulir Pendaftaran (Merge reg-jep3)
+### Registration Form Integration
+
+Website ini (repo `website-jep3`) kini menjadi **satu situs utuh**: landing page JE-P3 + formulir pendaftaran dari repo `reg-jep3` yang digabung ke dalam kode sumber ini.
+
+This repository now hosts the **full unified site**: the JE-P3 landing page plus the registration application previously shipped separately as `reg-jep3`.
+
+**Endpoint & Halaman:**
+
+| Route | Fungsi |
+| --- | --- |
+| `/` | Landing page utama; section `#registration` berisi kartu tier + formulir yang tersambung ke API. |
+| `/daftar` | Halaman pre-launch lengkap hasil porting dari `reg-jep3` (countdown, 7 tier, multi-step form). |
+| `POST /api/register` | API pendaftaran: validasi (nama, WhatsApp format Indonesia, email, tier) + **penyimpanan ke database (SQLite via Prisma, model `Registration`)**. |
+
+**Sinkronisasi Tier:** Nama, harga, dan ID seluruh tier keanggotaan bersumber dari satu katalog kanonik `src/lib/tiers.ts` - dipakai bersama oleh section landing dan API sehingga tidak bisa saling meleset.
+
+**Environment:** salin `.env.example` menjadi `.env` (variabel `DATABASE_URL=file:../db/custom.db`), lalu jalankan:
+
+```bash
+npm run db:generate   # generate Prisma client
+npm run db:push       # buat tabel Registration di db/custom.db
+npm run build && npm start
+```

@@ -251,7 +251,7 @@ export default function LogistikPage() {
                 className="bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white shadow-lg hover:shadow-xl transition-all px-8 py-6 text-lg"
                 asChild
               >
-                <a href="https://daftar.pppbisnis.com" target="_blank" rel="noopener noreferrer">
+                <a href="/daftar" target="_blank" rel="noopener noreferrer">
                   Daftar Jadi Agen Logistik
                   <ArrowRight className="w-5 h-5 ml-2" />
                 </a>
@@ -700,7 +700,7 @@ export default function LogistikPage() {
                   className="bg-white text-emerald-700 hover:bg-emerald-50 shadow-xl px-8 py-6 text-lg"
                   asChild
                 >
-                  <a href="https://daftar.pppbisnis.com" target="_blank" rel="noopener noreferrer">
+                  <a href="/daftar" target="_blank" rel="noopener noreferrer">
                     Daftar Jadi Agen Logistik
                     <ArrowRight className="w-5 h-5 ml-2" />
                   </a>

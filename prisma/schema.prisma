@@ -30,3 +30,27 @@ model Post {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model Registration {
+  id              String   @id @default(cuid())
+  registrationId  String   @unique
+  name            String
+  whatsapp        String
+  email           String
+  location        String
+  tier            String
+  tierName        String
+  tierPrice       Int
+  businessName    String?
+  businessType    String?
+  village         String?
+  district        String?
+  province        String?
+  description     String?
+  projectedIncome Int?
+  source          String   @default("website")
+  status          String   @default("pending_payment")
+  paymentDeadline DateTime
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}

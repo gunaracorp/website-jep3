@@ -296,7 +296,7 @@ export default function PagePangan() {
                 {/* CTA Buttons */}
                 <div className="flex flex-col sm:flex-row gap-4">
                   <a
-                    href="https://daftar.pppbisnis.com"
+                    href="/daftar"
                     className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-emerald-600 to-amber-600 hover:from-emerald-700 hover:to-amber-700 text-white font-bold rounded-2xl shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300"
                   >
                     <span>Daftar Sekarang</span>
@@ -364,7 +364,7 @@ export default function PagePangan() {
                     {/* Quick Actions */}
                     <div className="space-y-3">
                       <a
-                        href="https://daftar.pppbisnis.com"
+                        href="/daftar"
                         className="flex items-center justify-between p-4 bg-gradient-to-r from-emerald-50 to-amber-50 dark:from-emerald-900/30 dark:to-amber-900/30 rounded-xl border border-emerald-200 dark:border-emerald-800 hover:shadow-lg transition-all"
                       >
                         <div className="flex items-center gap-3">
@@ -379,7 +379,7 @@ export default function PagePangan() {
                         </svg>
                       </a>
                       <a
-                        href="https://daftar.pppbisnis.com"
+                        href="/daftar"
                         className="flex items-center justify-between p-4 bg-gradient-to-r from-amber-50 to-emerald-50 dark:from-amber-900/30 dark:to-emerald-900/30 rounded-xl border border-amber-200 dark:border-amber-800 hover:shadow-lg transition-all"
                       >
                         <div className="flex items-center gap-3">
@@ -607,13 +607,13 @@ export default function PagePangan() {
             {/* CTA */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
               <a
-                href="https://daftar.pppbisnis.com"
+                href="/daftar"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 border-2 border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-semibold rounded-xl hover:border-emerald-500 hover:text-emerald-600 dark:hover:border-emerald-400 dark:hover:text-emerald-400 transition-all"
               >
                 <span>👨‍🌾 Saya Petani/Pekebun</span>
               </a>
               <a
-                href="https://daftar.pppbisnis.com"
+                href="/daftar"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-600 to-amber-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all"
               >
                 <span>🏛️ Saya Koperasi/BUMDes</span>
@@ -685,7 +685,7 @@ export default function PagePangan() {
 
                   {/* CTA Button */}
                   <a
-                    href="https://daftar.pppbisnis.com"
+                    href="/daftar"
                     className={`block w-full text-center py-3 px-6 rounded-xl font-bold transition-all ${
                       tier.highlight
                         ? 'bg-gradient-to-r from-amber-500 to-emerald-500 text-white hover:from-amber-600 hover:to-emerald-600 shadow-lg'
@@ -859,7 +859,7 @@ export default function PagePangan() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <a
-                    href="https://daftar.pppbisnis.com"
+                    href="/daftar"
                     className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-emerald-700 font-bold rounded-2xl shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all"
                   >
                     <span>Daftar Sekarang</span>
@@ -894,7 +894,7 @@ export default function PagePangan() {
               <span>•</span>
               <a href="https://pppbisnis.com" className="hover:text-emerald-400 transition-colors">pppbisnis.com</a>
               <span>•</span>
-              <a href="https://daftar.pppbisnis.com" className="hover:text-emerald-400 transition-colors">daftar.pppbisnis.com</a>
+              <a href="/daftar" className="hover:text-emerald-400 transition-colors">Formulir Pendaftaran</a>
             </div>
           </div>
         </div>
